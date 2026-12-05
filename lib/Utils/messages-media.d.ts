@@ -54,6 +54,7 @@ export function encryptedStream(media: any, mediaType: any, { logger, saveOrigin
 }>;
 export const DEF_MEDIA_HOST: "mmg.whatsapp.net";
 export function getUrlFromDirectPath(directPath: any, host?: string): string;
+export function isWhatsAppMediaHost(host: string): boolean;
 export function downloadContentFromMessage({ mediaKey, directPath, url }: {
     mediaKey: any;
     directPath: any;

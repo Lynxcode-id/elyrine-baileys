@@ -8104,6 +8104,7 @@ export namespace proto {
 	class Message {
 		constructor(p?: proto.Message.$Properties)
 		$unknowns?: Uint8Array[]
+		audioStickerPackMessage?: (proto.Message.FutureProofMessage.$Properties|null)
 		conversation?: (string|null)
 		senderKeyDistributionMessage?: (proto.Message.SenderKeyDistributionMessage.$Properties|null)
 		imageMessage?: (proto.Message.ImageMessage.$Properties|null)
@@ -8354,6 +8355,7 @@ export namespace proto {
 			vpcRequestMessage?: (proto.Message.VpcRequestMessage.$Properties|null)
 			instantVideoMessage?: (proto.Message.VideoMessage.$Properties|null)
 			paymentDetailsMessage?: (proto.Message.PaymentDetailsMessage.$Properties|null)
+			audioStickerPackMessage?: (proto.Message.FutureProofMessage.$Properties|null)
 			$unknowns?: Uint8Array[]
 		}
 		type $Shape = {
@@ -8478,6 +8480,7 @@ export namespace proto {
 		  instantVideoMessage?: proto.Message.VideoMessage.$Shape|null
 		  paymentDetailsMessage?: proto.Message.PaymentDetailsMessage.$Shape|null
 		  $unknowns?: Uint8Array[]
+		  audioStickerPackMessage?: proto.Message.FutureProofMessage.$Shape|null
 		}
 		interface IAlbumMessage extends proto.Message.AlbumMessage.$Properties {
 		}
@@ -8673,6 +8676,7 @@ export namespace proto {
 		class AudioMessage {
 			constructor(p?: proto.Message.AudioMessage.$Properties)
 			$unknowns?: Uint8Array[]
+			caption?: (string|null)
 			url?: (string|null)
 			mimetype?: (string|null)
 			fileSha256?: (Uint8Array|null)
@@ -8715,6 +8719,7 @@ export namespace proto {
 				backgroundArgb?: (number|null)
 				viewOnce?: (boolean|null)
 				accessibilityLabel?: (string|null)
+				caption?: (string|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = {
@@ -8735,6 +8740,7 @@ export namespace proto {
 			  viewOnce?: boolean|null
 			  accessibilityLabel?: string|null
 			  $unknowns?: Uint8Array[]
+			  caption?: string|null
 			}
 		}
 		interface IBCallMessage extends proto.Message.BCallMessage.$Properties {
@@ -13130,6 +13136,7 @@ export namespace proto {
 		class PollCreationMessage {
 			constructor(p?: proto.Message.PollCreationMessage.$Properties)
 			$unknowns?: Uint8Array[]
+			shuffleOptions?: (boolean|null)
 			encKey?: (Uint8Array|null)
 			name?: (string|null)
 			options: proto.Message.PollCreationMessage.Option.$Properties[]
@@ -13162,6 +13169,7 @@ export namespace proto {
 				endTime?: (number|Long|null)
 				hideParticipantName?: (boolean|null)
 				allowAddOption?: (boolean|null)
+				shuffleOptions?: (boolean|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = {
@@ -13177,6 +13185,7 @@ export namespace proto {
 			  hideParticipantName?: boolean|null
 			  allowAddOption?: boolean|null
 			  $unknowns?: Uint8Array[]
+			  shuffleOptions?: boolean|null
 			}
 			interface IOption extends proto.Message.PollCreationMessage.Option.$Properties {
 			}
@@ -13976,6 +13985,7 @@ export namespace proto {
 		class SendPaymentMessage {
 			constructor(p?: proto.Message.SendPaymentMessage.$Properties)
 			$unknowns?: Uint8Array[]
+			gift?: (proto.PaymentGift.$Properties|null)
 			noteMessage?: (proto.Message.$Properties|null)
 			requestMessageKey?: (proto.MessageKey.$Properties|null)
 			background?: (proto.PaymentBackground.$Properties|null)
@@ -13994,6 +14004,7 @@ export namespace proto {
 				requestMessageKey?: (proto.MessageKey.$Properties|null)
 				background?: (proto.PaymentBackground.$Properties|null)
 				transactionData?: (string|null)
+				gift?: (proto.PaymentGift.$Properties|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = {
@@ -14002,6 +14013,7 @@ export namespace proto {
 			  background?: proto.PaymentBackground.$Shape|null
 			  transactionData?: string|null
 			  $unknowns?: Uint8Array[]
+			  gift?: proto.PaymentGift.$Shape|null
 			}
 		}
 		interface ISenderKeyDistributionMessage extends proto.Message.SenderKeyDistributionMessage.$Properties {
@@ -15247,6 +15259,7 @@ export namespace proto {
 	class MsgOpaqueData {
 		constructor(p?: proto.MsgOpaqueData.$Properties)
 		$unknowns?: Uint8Array[]
+		reportingTokenContentInfo?: (proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties|null)
 		body?: (string|null)
 		caption?: (string|null)
 		lng?: (number|null)
@@ -15319,6 +15332,29 @@ export namespace proto {
 		toJSON(): { [k: string]: any }
 	}
 	namespace MsgOpaqueData {
+		interface IReportingTokenContentInfo extends proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties {
+		}
+		class ReportingTokenContentInfo {
+			constructor(p?: proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties)
+			$unknowns?: Uint8Array[]
+			content?: (Uint8Array|null)
+			version?: (number|null)
+			static create(properties: proto.MsgOpaqueData.ReportingTokenContentInfo.$Shape): proto.MsgOpaqueData.ReportingTokenContentInfo & proto.MsgOpaqueData.ReportingTokenContentInfo.$Shape
+			static create(properties?: proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties): proto.MsgOpaqueData.ReportingTokenContentInfo
+			static encode(m: proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties, w?: PBWriter): PBWriter
+			static decode(r: (PBReader|Uint8Array), l?: number): proto.MsgOpaqueData.ReportingTokenContentInfo & proto.MsgOpaqueData.ReportingTokenContentInfo.$Shape
+			static fromObject(d: { [k: string]: any }): proto.MsgOpaqueData.ReportingTokenContentInfo
+			static toObject(m: proto.MsgOpaqueData.ReportingTokenContentInfo, o?: PBConversionOptions): { [k: string]: any }
+			toJSON(): { [k: string]: any }
+		}
+		namespace ReportingTokenContentInfo {
+			interface $Properties {
+				content?: (Uint8Array|null)
+				version?: (number|null)
+				$unknowns?: Uint8Array[]
+			}
+			type $Shape = proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties
+		}
 		interface $Properties {
 			body?: (string|null)
 			caption?: (string|null)
@@ -15383,6 +15419,7 @@ export namespace proto {
 			sharableEventInviteLocationName?: (string|null)
 			sharableEventInviteCoverImageHandle?: (string|null)
 			sharableEventInviteLastUpdatedTsUsec?: (number|Long|null)
+			reportingTokenContentInfo?: (proto.MsgOpaqueData.ReportingTokenContentInfo.$Properties|null)
 			$unknowns?: Uint8Array[]
 		}
 		type $Shape = proto.MsgOpaqueData.$Properties
@@ -17720,6 +17757,8 @@ export namespace proto {
 		class StatusTemplate {
 			constructor(p?: proto.StatusAttribution.StatusTemplate.$Properties)
 			$unknowns?: Uint8Array[]
+			isAiGenerated?: (boolean|null)
+			categoryId?: (string|null)
 			templateId?: (string|null)
 			templateName?: (string|null)
 			thumbnailUrl?: (string|null)
@@ -17736,6 +17775,8 @@ export namespace proto {
 				templateId?: (string|null)
 				templateName?: (string|null)
 				thumbnailUrl?: (string|null)
+				isAiGenerated?: (boolean|null)
+				categoryId?: (string|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = proto.StatusAttribution.StatusTemplate.$Properties
@@ -17804,11 +17845,80 @@ export namespace proto {
 		}
 		type $Shape = proto.StatusPSA.$Properties
 	}
+	interface IPaymentGift extends proto.PaymentGift.$Properties {
+	}
+	class PaymentGift {
+		constructor(p?: proto.PaymentGift.$Properties)
+		$unknowns?: Uint8Array[]
+		version?: (number|null)
+		look?: (string|null)
+		design?: (number|null)
+		seed?: (number|Long|null)
+		occasion?: (number|null)
+		static create(properties: proto.PaymentGift.$Shape): proto.PaymentGift & proto.PaymentGift.$Shape
+		static create(properties?: proto.PaymentGift.$Properties): proto.PaymentGift
+		static encode(m: proto.PaymentGift.$Properties, w?: PBWriter): PBWriter
+		static decode(r: (PBReader|Uint8Array), l?: number): proto.PaymentGift & proto.PaymentGift.$Shape
+		static fromObject(d: { [k: string]: any }): proto.PaymentGift
+		static toObject(m: proto.PaymentGift, o?: PBConversionOptions): { [k: string]: any }
+		toJSON(): { [k: string]: any }
+	}
+	namespace PaymentGift {
+		interface $Properties {
+			version?: (number|null)
+			look?: (string|null)
+			design?: (number|null)
+			seed?: (number|Long|null)
+			occasion?: (number|null)
+			$unknowns?: Uint8Array[]
+		}
+		type $Shape = proto.PaymentGift.$Properties
+	}
+	interface IStickerAudio extends proto.StickerAudio.$Properties {
+	}
+	class StickerAudio {
+		constructor(p?: proto.StickerAudio.$Properties)
+		$unknowns?: Uint8Array[]
+		url?: (string|null)
+		mimetype?: (string|null)
+		fileSha256?: (Uint8Array|null)
+		fileLength?: (number|Long|null)
+		seconds?: (number|null)
+		mediaKey?: (Uint8Array|null)
+		fileEncSha256?: (Uint8Array|null)
+		directPath?: (string|null)
+		mediaKeyTimestamp?: (number|Long|null)
+		waveform?: (Uint8Array|null)
+		static create(properties: proto.StickerAudio.$Shape): proto.StickerAudio & proto.StickerAudio.$Shape
+		static create(properties?: proto.StickerAudio.$Properties): proto.StickerAudio
+		static encode(m: proto.StickerAudio.$Properties, w?: PBWriter): PBWriter
+		static decode(r: (PBReader|Uint8Array), l?: number): proto.StickerAudio & proto.StickerAudio.$Shape
+		static fromObject(d: { [k: string]: any }): proto.StickerAudio
+		static toObject(m: proto.StickerAudio, o?: PBConversionOptions): { [k: string]: any }
+		toJSON(): { [k: string]: any }
+	}
+	namespace StickerAudio {
+		interface $Properties {
+			url?: (string|null)
+			mimetype?: (string|null)
+			fileSha256?: (Uint8Array|null)
+			fileLength?: (number|Long|null)
+			seconds?: (number|null)
+			mediaKey?: (Uint8Array|null)
+			fileEncSha256?: (Uint8Array|null)
+			directPath?: (string|null)
+			mediaKeyTimestamp?: (number|Long|null)
+			waveform?: (Uint8Array|null)
+			$unknowns?: Uint8Array[]
+		}
+		type $Shape = proto.StickerAudio.$Properties
+	}
 	interface IStickerMetadata extends proto.StickerMetadata.$Properties {
 	}
 	class StickerMetadata {
 		constructor(p?: proto.StickerMetadata.$Properties)
 		$unknowns?: Uint8Array[]
+		audio?: (proto.StickerAudio.$Properties|null)
 		url?: (string|null)
 		fileSha256?: (Uint8Array|null)
 		fileEncSha256?: (Uint8Array|null)
@@ -17847,6 +17957,7 @@ export namespace proto {
 			isLottie?: (boolean|null)
 			imageHash?: (string|null)
 			isAvatarSticker?: (boolean|null)
+			audio?: (proto.StickerAudio.$Properties|null)
 			$unknowns?: Uint8Array[]
 		}
 		type $Shape = proto.StickerMetadata.$Properties
@@ -20344,6 +20455,7 @@ export namespace proto {
 		class StickerAction {
 			constructor(p?: proto.SyncActionValue.StickerAction.$Properties)
 			$unknowns?: Uint8Array[]
+			audio?: (proto.StickerAudio.$Properties|null)
 			url?: (string|null)
 			fileEncSha256?: (Uint8Array|null)
 			mediaKey?: (Uint8Array|null)
@@ -20380,6 +20492,7 @@ export namespace proto {
 				isLottie?: (boolean|null)
 				imageHash?: (string|null)
 				isAvatarSticker?: (boolean|null)
+				audio?: (proto.StickerAudio.$Properties|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = proto.SyncActionValue.StickerAction.$Properties
@@ -20610,6 +20723,7 @@ export namespace proto {
 		class UnarchiveChatsSetting {
 			constructor(p?: proto.SyncActionValue.UnarchiveChatsSetting.$Properties)
 			$unknowns?: Uint8Array[]
+			unarchiveChannels?: (boolean|null)
 			unarchiveChats?: (boolean|null)
 			static create(properties: proto.SyncActionValue.UnarchiveChatsSetting.$Shape): proto.SyncActionValue.UnarchiveChatsSetting & proto.SyncActionValue.UnarchiveChatsSetting.$Shape
 			static create(properties?: proto.SyncActionValue.UnarchiveChatsSetting.$Properties): proto.SyncActionValue.UnarchiveChatsSetting
@@ -20622,6 +20736,7 @@ export namespace proto {
 		namespace UnarchiveChatsSetting {
 			interface $Properties {
 				unarchiveChats?: (boolean|null)
+				unarchiveChannels?: (boolean|null)
 				$unknowns?: Uint8Array[]
 			}
 			type $Shape = proto.SyncActionValue.UnarchiveChatsSetting.$Properties

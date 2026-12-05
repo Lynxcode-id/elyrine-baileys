@@ -1,12 +1,13 @@
 {
    "name": "elyrine-baileys",
-   "version": "1.1.5",
+   "version": "1.2.1",
    "description": "Elyrine Baileys: a Baileys v7 fork custom-built for the Elyrine bot. Adaptive-ratio link preview (chat, group, status, channel), interactive/native-flow builders, albums, VoIP, extra auth stores and more.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
    "type": "module",
    "scripts": {
-      "preinstall": "node ./engine-requirements.js"
+      "preinstall": "node ./engine-requirements.js",
+      "prestart": "node ./ElyrineBanner.js"
    },
    "engines": {
       "node": ">=20"
@@ -19,6 +20,8 @@
       "lib/**/*",
       "WAProto/**/*",
       "engine-requirements.js",
+      "ElyrineBanner.js",
+      "ElyrineBanner.d.ts",
       "NOTICE.md"
    ],
    "keywords": [

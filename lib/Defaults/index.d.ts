@@ -64,6 +64,7 @@ export namespace DEFAULT_CONNECTION_CONFIG {
     export let ackRetryDelayMs: number;
     export let maxAckRetryCount: number;
     export let pairingCodeTimeoutMs: number;
+    export let noiseCertificateRoot: { publicKey: Uint8Array; serial?: number } | undefined;
     export let fireInitQueries: boolean;
     export let auth: undefined;
     export let markOnlineOnConnect: boolean;

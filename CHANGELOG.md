@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- feat: animated startup banner (faded blue wave, fade-in, boxed layout, auto-fits narrow terminals like Termux). `ELYRINE_BANNER=0` disables it, `ELYRINE_BANNER=static` skips the animation.
+
+## 1.2.1 - 2026-12-06
+
+- security: port the Baileys 7.0.2 security release (GHSA-xq6x-f65q-gm4j, GHSA-mchp-4q3r-rw7m, GHSA-mpch-h3qj-2v56, GHSA-j837-5w38-8ccf, GHSA-cwvh-p3gm-x27q, GHSA-6v5f-rv4q-qmqr).
+- security: the Noise handshake now verifies the full server certificate chain (root, intermediate, leaf) and that the leaf key is the server static key. New `noiseCertificateRoot: { publicKey, serial? }` socket option for mock/test servers, and exported `verifyNoiseCertificateChain()`.
+- security: media downloads. `directPath` must start with a single `/`; a message `url` is used only when it is an https `*.whatsapp.net` media host (otherwise the default host is used); redirects are followed only over https to the same host or a WhatsApp media host, at most 5 hops (`Media redirect is not allowed`); `Authorization`, `Cookie` and `Proxy-Authorization` are not sent to another host; use the `host` option for your own host.
+- security: full media downloads check the media MAC (`Media MAC mismatch`, `Media file is truncated or malformed`). Range downloads cannot be checked. Decrypted data streams before the MAC is checked, so treat a stream as untrusted until it ends without error (`downloadMediaMessage(..., 'buffer')` already does).
+- fix: a connection dropped mid-download now emits an error on the returned stream instead of crashing the process.
+- security: link previews. The address is checked again when the socket connects (DNS rebinding) and on every redirect (5 hops max), with a complete loopback/private/link-local/NAT64/multicast range list. The built-in scraper now goes through the same guard (it followed redirects unchecked before). Custom `fetchOpts.headers` are sent only to the origin the preview was requested for; other origins (redirects, thumbnails) get only `accept`, `accept-language`, `accept-encoding`, `user-agent`, `cache-control` and `pragma`.
+- security: a retry receipt (and ack/phash resend) is answered only with a message this device sent itself (`key.fromMe`). If your `getMessage` also returns received messages, filter on `key.fromMe`.
+- fix: an error in one stanza handler (sync or async) is logged and no longer stops the socket; the same stanza still reaches its other handlers. A frame that cannot be decoded still ends the connection.
+- security: `useMultiFileAuthState` writes key ids containing `/` or `\` as `__` (and `:` as `-`), so every file stays inside the auth folder.
+- chore: WAProto update (from Elaina Baileys): `Message.audioStickerPackMessage` (field 142), `Message.AudioMessage.caption`, `Message.PollCreationMessage.shuffleOptions`, `Message.SendPaymentMessage.gift`, `MsgOpaqueData.reportingTokenContentInfo`, `StatusAttribution.StatusTemplate.isAiGenerated` / `categoryId`, `StickerMetadata.audio`, `SyncActionValue.StickerAction.audio`, `SyncActionValue.UnarchiveChatsSetting.unarchiveChannels`; new types `ReportingTokenContentInfo` (`content`, `version`), `PaymentGift` (`version`, `look`, `design`, `seed`, `occasion`) and `StickerAudio` (`url`, `mimetype`, `fileSha256`, `fileLength`, `seconds`, `mediaKey`, `fileEncSha256`, `directPath`, `mediaKeyTimestamp`, `waveform`). Added on top of the existing Elyrine WAProto, so its other types are untouched.
+- note: Baileys 7.0.2 also requires libsignal 6.0.1. Elyrine uses `whatsapp-rust-bridge` for Signal, so there is no libsignal dependency to bump here.
+
 ## 1.1.5 - 2026-11-24
 
 - chore: update socket version to `2.3000.1056029132`.

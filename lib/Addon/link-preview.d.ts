@@ -1,4 +1,4 @@
-export function getLinkPreview(url: any, timeout?: number): Promise<{
+export function getLinkPreview(url: any, timeout?: number, fetcher?: (url: any, init?: any) => Promise<Response>): Promise<{
     url: string;
     title?: undefined;
     description?: undefined;
