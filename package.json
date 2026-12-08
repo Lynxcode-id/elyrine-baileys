@@ -46,7 +46,7 @@
    "author": "Lynx Decode (Arman Maulana) <https://github.com/Lynxcode-id>",
    "license": "MIT",
    "dependencies": {
-      "@itsliaaa/starforge": "0.0.0-alpha.13",
+      "@itsliaaa/starforge": "0.3.2",
       "lru-cache": "^11.2.6",
       "whatsapp-rust-bridge": "0.5.5"
    },
@@ -58,8 +58,8 @@
       "better-sqlite3": ">=11.0.0",
       "fluent-ffmpeg": "*",
       "ioredis": "^5.0.0",
-      "jimp": "^1.6.0",
-      "link-preview-js": "^6.0.0",
+      "jimp": "^1.6.1",
+      "link-preview-js": "^6.0.1",
       "mongodb": "^6.0.0",
       "mysql2": "^3.0.0",
       "pg": "^8.0.0",

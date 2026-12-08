@@ -10,20 +10,15 @@ const pkg = (() => {
     }
 })();
 
-// Faded blue palette (24-bit RGB): midnight -> royal -> azure -> sky -> ice
+// Glowy gold palette (24-bit RGB): dark amber -> amber -> gold -> bright gold -> pale gold
 const STOPS = [
-    [16, 32, 104],
-    [34, 80, 186],
-    [62, 136, 232],
-    [116, 188, 250],
-    [186, 222, 255]
+    [120, 90, 10],
+    [180, 136, 20],
+    [230, 178, 40],
+    [255, 210, 90],
+    [255, 240, 170]
 ];
-const BASE = [6, 12, 38];
-
-const FRAMES = 36;
-const FRAME_MS = 42;
-const FADE_FRAMES = 10;
-const PHASE_STEP = 0.36;
+const BASE = [18, 14, 4];
 
 const lerp = (a, b, t) => Math.round(a + (b - a) * t);
 const mix = (a, b, t) => a.map((v, k) => lerp(v, b[k], t));
@@ -33,19 +28,6 @@ const colorAt = (t) => {
     const i = Math.min(Math.floor(x), STOPS.length - 2);
     return mix(STOPS[i], STOPS[i + 1], x - i);
 };
-
-const GLYPHS = {
-    E: ['█████', '█    ', '████ ', '█    ', '█████'],
-    L: ['█    ', '█    ', '█    ', '█    ', '█████'],
-    Y: ['█   █', ' █ █ ', '  █  ', '  █  ', '  █  '],
-    R: ['████ ', '█   █', '████ ', '█  █ ', '█   █'],
-    I: [' ███ ', '  █  ', '  █  ', '  █  ', ' ███ '],
-    N: ['█   █', '██  █', '█ █ █', '█  ██', '█   █']
-};
-
-const WORD = 'ELYRINE';
-const BIG_TITLE = Array.from({ length: 5 }, (_, r) => [...WORD].map((c) => GLYPHS[c][r]).join('  '));
-const BIG_WIDTH = BIG_TITLE[0].length;
 
 const INFO = [
     ['Developer', 'Lynx Decode'],
@@ -62,8 +44,9 @@ const cut = (s, n) => (s.length > n ? s.slice(0, Math.max(n - 1, 0)) + '…' : s
 const cells = (s, kind) => [...s].map((ch) => [ch, kind]);
 
 const boxWidth = () => {
-    const cols = Number(process.stdout.columns) || 60;
-    return Math.min(Math.max(cols - 2, 38), 56);
+    const cols = Number(process.stdout.columns) || 48;
+    const need = LABEL_WIDTH + 2 + 22 + 6;
+    return Math.min(Math.max(Math.min(cols - 2, need), 34), 44);
 };
 
 const buildModel = (W = boxWidth()) => {
@@ -85,15 +68,9 @@ const buildModel = (W = boxWidth()) => {
 
     rows.push(edge('╭', '─', '╮'));
     rows.push(wrap([]));
-    if (content >= BIG_WIDTH) {
-        for (const line of BIG_TITLE) rows.push(center(line, 'title'));
-    } else {
-        rows.push(center('E L Y R I N E', 'title'));
-    }
-    rows.push(wrap([]));
-    rows.push(center('B A I L E Y S   ·   O F F I C I A L', 'sub'));
+    rows.push(center('E L Y R I N E', 'title'));
+    rows.push(center('B A I L E Y S', 'sub'));
     rows.push(edge('├', '─', '┤'));
-    rows.push(wrap([]));
     INFO.forEach(([k, v]) => {
         const valueRoom = content - 4 - LABEL_WIDTH - 2;
         rows.push(wrap([
@@ -103,11 +80,8 @@ const buildModel = (W = boxWidth()) => {
             ...cells(cut(v, valueRoom), 'value')
         ]));
     });
-    rows.push(wrap([]));
     rows.push(edge('├', '─', '┤'));
-    rows.push(center('Thank you for choosing Elyrine Baileys.', 'text'));
-    rows.push(center('Your support keeps our development moving.', 'text'));
-    rows.push(center('Powered by Elyra Labs  ·  © 2026', 'sub'));
+    rows.push(center('Powered by Elyra Labs', 'sub'));
     rows.push(edge('╰', '─', '╯'));
     return rows;
 };
@@ -118,16 +92,16 @@ export function getBannerLines() {
 
 const toneOf = (kind, w) => {
     switch (kind) {
-        case 'border': return 0.2 + 0.8 * w;
-        case 'title': return 0.35 + 0.65 * w;
-        case 'sub': return 0.25 + 0.5 * w;
-        case 'label': return 0.5 * w + 0.22;
+        case 'border': return 0.2 + 0.6 * w;
+        case 'title': return 0.6 + 0.4 * w;
+        case 'sub': return 0.3 + 0.4 * w;
+        case 'label': return 0.25 + 0.35 * w;
         case 'value': return 0.5 + 0.5 * w;
-        default: return 0.3 + 0.5 * w;
+        default: return 0.3 + 0.4 * w;
     }
 };
 
-export function renderFrame(phase = 0, fade = 1, model = buildModel()) {
+export function renderFrame(model = buildModel()) {
     const reset = '\x1b[0m';
     return model.map((row, y) => {
         let out = '';
@@ -137,9 +111,8 @@ export function renderFrame(phase = 0, fade = 1, model = buildModel()) {
                 out += ' ';
                 return;
             }
-            const w1 = 0.5 + 0.5 * Math.sin(x * 0.17 - y * 0.55 - phase);
-            const w2 = 0.5 + 0.5 * Math.sin(x * 0.07 + y * 0.23 + phase * 0.6);
-            const [r, g, b] = mix(BASE, colorAt(toneOf(kind, 0.62 * w1 + 0.38 * w2)), fade);
+            const glow = 0.5 + 0.5 * Math.sin(x * 0.22 - y * 0.6);
+            const [r, g, b] = mix(BASE, colorAt(toneOf(kind, glow)), 1);
             const style = kind === 'title' ? '\x1b[1m' : '';
             const code = `${style}\x1b[38;2;${r};${g};${b}m`;
             if (code !== last) {
@@ -152,18 +125,8 @@ export function renderFrame(phase = 0, fade = 1, model = buildModel()) {
     }).join('\n');
 }
 
-const sleep = (ms) => {
-    try {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-    } catch {
-        const end = Date.now() + ms;
-        while (Date.now() < end) {}
-    }
-};
-
 export function printBanner() {
-    const mode = process.env.ELYRINE_BANNER;
-    if (mode === '0') return;
+    if (process.env.ELYRINE_BANNER === '0') return;
     if (globalThis.__ElyrineBannerShown) return;
     globalThis.__ElyrineBannerShown = true;
 
@@ -173,26 +136,7 @@ export function printBanner() {
         console.log('\n' + getBannerLines().join('\n') + '\n');
         return;
     }
-
-    const animate = Boolean(process.stdout.isTTY) && mode !== 'static' && !process.env.CI;
-    if (!animate) {
-        console.log('\n' + renderFrame(FRAMES * PHASE_STEP, 1, model) + '\n');
-        return;
-    }
-
-    const height = model.length;
-    const out = process.stdout;
-    out.write('\n\x1b[?25l');
-    try {
-        for (let f = 0; f < FRAMES; f++) {
-            const fade = Math.min(1, (f + 1) / FADE_FRAMES);
-            if (f > 0) out.write(`\x1b[${height}A\r`);
-            out.write(renderFrame(f * PHASE_STEP, fade, model) + '\n');
-            if (f < FRAMES - 1) sleep(FRAME_MS);
-        }
-    } finally {
-        out.write('\x1b[?25h\n');
-    }
+    console.log('\n' + renderFrame(model) + '\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) printBanner();
