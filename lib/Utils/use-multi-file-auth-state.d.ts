@@ -1,3 +1,8 @@
+export class AuthFileCorruptError extends Error {
+    constructor(path: string, cause?: unknown);
+    path: string;
+    cause?: unknown;
+}
 export function useMultiFileAuthState(folder: any): Promise<{
     state: {
         creds: any;

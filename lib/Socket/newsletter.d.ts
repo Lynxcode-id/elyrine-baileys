@@ -258,7 +258,16 @@ export function makeNewsletterSocket(config: any): {
     sendNode: (frame: any) => Promise<void>;
     logout: (msg: any) => Promise<void>;
     end: (error: any) => Promise<void>;
+    /** Connects (for sockets created with `autoConnect: false`). Resolves once logged in. */
+    connect: () => Promise<void>;
+    /** Closes the connection but keeps the socket; `connect()` can start a new one. */
+    disconnect: (error?: Error) => Promise<void>;
+    /** Releases the socket for good. */
+    destroy: (error?: Error) => Promise<void>;
+    getStatus: () => 'idle' | 'connecting' | 'open' | 'closing' | 'reconnecting' | 'closed' | 'destroyed';
+    readonly status: 'idle' | 'connecting' | 'open' | 'closing' | 'reconnecting' | 'closed' | 'destroyed';
     registerSocketEndHandler: (handler: any) => void;
+    registerConnectionEndHandler: (handler: any) => void;
     onUnexpectedError: (err: any, msg: any) => void;
     uploadPreKeys: (count?: number) => Promise<void>;
     uploadPreKeysToServerIfRequired: () => Promise<void>;

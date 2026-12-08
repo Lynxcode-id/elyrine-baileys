@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.2.1-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.3.0-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.2.1 |
+| **Version** | 1.3.0 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -392,6 +392,25 @@ const connectToWhatsApp = async () => {
 
 connectToWhatsApp()
 ```
+
+#### ♻️ Socket lifecycle (`autoConnect: false`)
+
+By default (`autoConnect: true`) nothing changes: the socket connects at once and is destroyed when the connection ends, so you create a new one to reconnect. With `autoConnect: false` the socket owns its connection and reconnects by itself:
+
+```javascript
+const sock = makeWASocket({ auth: state, autoConnect: false })
+sock.ev.on('creds.update', saveCreds)
+
+await sock.connect()    // resolves when logged in, rejects if it closes and no reconnect follows
+sock.status             // 'idle' | 'connecting' | 'open' | 'closing' | 'reconnecting' | 'closed' | 'destroyed'
+
+await sock.disconnect() // close, keep the socket (listeners, caches); connect() starts again
+await sock.destroy()    // release for good
+```
+
+- `reconnect` (only with `autoConnect: false`): `true`/omitted = `defaultReconnectPolicy` (515 reconnects at once, logged out / forbidden / replaced / multi-device mismatch stop, not paired yet stops, otherwise 1 s, 2 s, 4 s ... 30 s backoff with jitter), `false` = never, or a function `({ error, statusCode, initiatedBy, attempt, isLoggedIn }) => delayMs | false`.
+- `connection.update` with `connection: 'close'` fires on every close and its `lastDisconnect.initiatedBy` is `'local' | 'server' | 'transport'`.
+- `sock.end()` still destroys the socket, as before.
 
 #### 🔐 Auth State
 

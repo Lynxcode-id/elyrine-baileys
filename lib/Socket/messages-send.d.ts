@@ -1,11 +1,13 @@
-export function makeMessagesSocket(config: any): {
+export function newsletterAckKey(jid: string, id: string): string;
+export function messageAckKey(jid: string, id: string): string;
+export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string, any>, newsletterServerIds?: { get(k: string): string | undefined; set(k: string, v: string): void; delete(k: string): void; clear(): void }): {
     userDevicesCache: any;
     devicesMutex: {
         mutex(code: any): any;
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
-    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList }?: {}) => Promise<any>;
+    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, newsletterSubscriberOnly, newsletterMutation, newsletterMessage }?: {}) => Promise<any>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
     readMessages: (keys: any) => Promise<void>;
@@ -303,7 +305,16 @@ export function makeMessagesSocket(config: any): {
     sendNode: (frame: any) => Promise<void>;
     logout: (msg: any) => Promise<void>;
     end: (error: any) => Promise<void>;
+    /** Connects (for sockets created with `autoConnect: false`). Resolves once logged in. */
+    connect: () => Promise<void>;
+    /** Closes the connection but keeps the socket; `connect()` can start a new one. */
+    disconnect: (error?: Error) => Promise<void>;
+    /** Releases the socket for good. */
+    destroy: (error?: Error) => Promise<void>;
+    getStatus: () => 'idle' | 'connecting' | 'open' | 'closing' | 'reconnecting' | 'closed' | 'destroyed';
+    readonly status: 'idle' | 'connecting' | 'open' | 'closing' | 'reconnecting' | 'closed' | 'destroyed';
     registerSocketEndHandler: (handler: any) => void;
+    registerConnectionEndHandler: (handler: any) => void;
     onUnexpectedError: (err: any, msg: any) => void;
     uploadPreKeys: (count?: number) => Promise<void>;
     uploadPreKeysToServerIfRequired: () => Promise<void>;

@@ -1,6 +1,43 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-08
+
+Ports the socket lifecycle from Baileys 7.1.0 / 7.1.1.
+
+- feat(socket): new option `autoConnect` (default `true`, behaviour unchanged). With `autoConnect: false` the socket does not connect on creation and owns its connection: `sock.connect()` (resolves once logged in, rejects with the closing error if no reconnect follows), `sock.disconnect()` (closes, keeps listeners and caches, `connect()` can start again), `sock.destroy()` (releases for good) and `sock.status` (`idle`, `connecting`, `open`, `closing`, `reconnecting`, `closed`, `destroyed`). `sock.end()` keeps its old meaning: close and destroy.
+- feat(socket): new option `reconnect` (only with `autoConnect: false`): `true`/omitted uses `defaultReconnectPolicy` (new export), `false` never reconnects, or pass `({ error, statusCode, initiatedBy, attempt, isLoggedIn }) => delayMs | false`. Every connection gets fresh Noise handshake keys.
+- feat(socket): `connection.update` `lastDisconnect.initiatedBy` (`'local' | 'server' | 'transport'`) tells who ended the connection.
+- feat(socket): new `registerConnectionEndHandler()` for per-connection cleanup (pending acks, media host, app-state sync progress, pairing code, active-receipts flag). `registerSocketEndHandler()` still runs once, on destroy.
+- fix(socket): `sock.user` stays live in every layer (it was copied once by the object spreads of the upper layers).
+- fix(socket): a frame that cannot be decrypted now ends the connection instead of leaving an unhandled rejection.
+- fix(chats): app-state sync work started on a connection that has since closed no longer moves the new connection to `Online`.
+- not tested against real WhatsApp servers; lifecycle covered by an isolated test with a fake WebSocket (reconnect with policy, disconnect, connect again, destroy, default `autoConnect`).
+- not ported: `useSqliteAuthState` / `migrateAuthState`, `SignalKeyStore` `list`/`clear`, `keys.transactWith`, and the protococktail proto data.
+
+## 1.2.9 - 2026-12-08
+
+Ports HD dual uploads and the channel (newsletter) sending improvements from Baileys 7.1.1.
+
+- feat(hd): `sendMessage(jid, { image | video, association: { type, parent } })`. `type` is `'HD'` (picks HD image or video copy from the content), or any name in `messageAssociationTypes` (`HD_IMAGE_DUAL_UPLOAD`, `HD_VIDEO_DUAL_UPLOAD`, `HEVC_VIDEO_DUAL_UPLOAD`, `MEDIA_POLL`, ...). `parent` is the key of the standard-quality message (or `{ key }`). The child waits for the parent's server ack before it is sent. HD images are wrapped in `associatedChildMessage` and get `<meta message_association_type="hd_image_dual_upload">`. Media polls are wrapped in `pollCreationOptionImageMessage`. New exports: `messageAssociationTypes`, `WAMessageAssociationType`.
+- feat(channel): channel posts follow WhatsApp Web: one merged `<meta>` node (`polltype`, `contenttype`, `message_association_type`, `is_wamo_sub`), `<plaintext mediatype>` only for media, and `media_id` taken from the upload handle. New option `newsletterSubscriberOnly: true` marks a post subscriber-only.
+- feat(channel): editing (`edit`) and deleting (`delete`) a channel post reuse the original post id with `edit="3"` / `edit="8"` and wait for our own ack, like WhatsApp Web. Passing the post's `server_id` is no longer needed.
+- feat(channel): the server's ack is tracked. `key.server_id` is filled in on the returned message and a `messages.update` with `SERVER_ACK` is emitted.
+- change: ack tracking now covers regular sends too (timers are unref'd, entries are dropped after about 2x `defaultQueryTimeoutMs` and on disconnect).
+- exports: `registerNewsletterMediaHandle`, `isSameNewsletterUpload`, `newsletterMediaHandles` (Utils).
+- not tested against real WhatsApp servers; logic is covered by isolated tests only.
+- not ported: the `server_id` pre-check Baileys does before a channel delete.
+
+## 1.2.8 - 2026-12-07
+
+Ports the parts of Baileys 7.1.0 / 7.1.1 that fit Elyrine's architecture.
+
+- fix(socket): a query that times out now throws a 408 (`DisconnectReason.timedOut`) instead of `waitForMessage` resolving `undefined`. Waiting twice on the same message id throws a 409 right away, so one waiter can no longer steal the other's response. `sock.waitForMessage()` callers must now catch.
+- fix(auth): `useMultiFileAuthState` keeps the previous `creds.json` as `creds.json.bak` on every save and recovers from it when the main file is torn. If `creds.json` is corrupt and there is no usable backup, it now throws the new `AuthFileCorruptError` (exported, with `.path` and `.cause`) instead of renaming the file to `.corrupt` and starting with fresh creds, which silently logged the device out. A damaged key file still resolves to "not found" and is re-created.
+- fix(ws): a non-101 websocket upgrade response now aborts the connection (`error` + `close`) instead of leaving the socket stuck in CONNECTING. `unexpected-response` is no longer forwarded by the `ws` client.
+- fix(calls): call metadata (`isVideo`, `isGroup`, `callerPn`, `groupJid`) is kept after a `timeout`, so a `terminate` that follows it is still complete. It is dropped on `reject`, `accept` and `terminate`, and by TTL.
+- fix(newsletter-status): a status send whose `sendNode` fails first no longer leaves an unhandled rejection when the response wait times out later.
+- feat: animated startup banner (faded blue wave, fade-in, boxed layout, auto-fits narrow terminals like Termux). `ELYRINE_BANNER=0` disables it, `ELYRINE_BANNER=static` skips the animation.
+- not ported (different architecture, needs its own work): `useSqliteAuthState` / `migrateAuthState`, `SignalKeyStore` `list`/`clear`, `keys.transactWith`, the `autoConnect: false` lifecycle (see 1.3.0), and the protococktail proto data (channel edits/deletes and HD dual uploads: see 1.2.9). Those 7.1.x changes are built on `baileys-core` and `protococktail`, which Elyrine does not use.
 
 - feat: animated startup banner (faded blue wave, fade-in, boxed layout, auto-fits narrow terminals like Termux). `ELYRINE_BANNER=0` disables it, `ELYRINE_BANNER=static` skips the animation.
 
