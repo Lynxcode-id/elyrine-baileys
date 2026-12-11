@@ -3,7 +3,7 @@
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
 <p align="center">
-   <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
+   <b>Baileys V7 Fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
    <img src="https://img.shields.io/badge/version-1.3.0-ff69b4?style=for-the-badge"/>
