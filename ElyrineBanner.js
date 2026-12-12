@@ -1,5 +1,5 @@
 import { readFileSync } from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 
 const pkg = (() => {
     try {
@@ -10,119 +10,113 @@ const pkg = (() => {
     }
 })();
 
-// Glowy gold palette (24-bit RGB): dark amber -> amber -> gold -> bright gold -> pale gold
-const STOPS = [
-    [120, 90, 10],
-    [180, 136, 20],
-    [230, 178, 40],
-    [255, 210, 90],
-    [255, 240, 170]
-];
-const BASE = [18, 14, 4];
+const GITHUB = 'github.com/Lynxcode-id/elyrine-baileys';
+const CONTACT = '6281362133135';
+const WIDTH = 62;
 
-const lerp = (a, b, t) => Math.round(a + (b - a) * t);
-const mix = (a, b, t) => a.map((v, k) => lerp(v, b[k], t));
+const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
 
-const colorAt = (t) => {
-    const x = Math.min(Math.max(t, 0), 1) * (STOPS.length - 1);
-    const i = Math.min(Math.floor(x), STOPS.length - 2);
-    return mix(STOPS[i], STOPS[i + 1], x - i);
+// wide chars (CJK, emoji) take two terminal cells
+const cw = (cp) =>
+    (cp >= 0x1100 && cp <= 0x115f) ||
+    (cp >= 0x2e80 && cp <= 0xa4cf) ||
+    (cp >= 0xac00 && cp <= 0xd7a3) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0xfe30 && cp <= 0xfe6f) ||
+    (cp >= 0xff00 && cp <= 0xff60) ||
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    (cp >= 0x1f300 && cp <= 0x1faff)
+        ? 2
+        : 1;
+const vw = (s) => {
+    let w = 0;
+    for (const ch of strip(s)) w += ch === '\u200d' || ch === '\ufe0f' ? 0 : cw(ch.codePointAt(0));
+    return w;
 };
 
-const INFO = [
-    ['Developer', 'Lynx Decode'],
-    ['Identity', 'Arman'],
-    ['Main Lab', 'Elyra Labs'],
-    ['Dedicated For', 'ELYRINE'],
-    ['Original Fork', 'Itsliaaa/baileys'],
-    ['Version', `v${pkg.version || '1.0.0'}`],
-    ['Runtime', `Node ${process.versions.node}`]
-];
-const LABEL_WIDTH = Math.max(...INFO.map(([k]) => k.length));
-
-const cut = (s, n) => (s.length > n ? s.slice(0, Math.max(n - 1, 0)) + '…' : s);
-const cells = (s, kind) => [...s].map((ch) => [ch, kind]);
-
-const boxWidth = () => {
-    const cols = Number(process.stdout.columns) || 48;
-    const need = LABEL_WIDTH + 2 + 22 + 6;
-    return Math.min(Math.max(Math.min(cols - 2, need), 34), 44);
-};
-
-const buildModel = (W = boxWidth()) => {
-    const inner = W - 2;
-    const content = W - 4;
-    const rows = [];
-
-    const wrap = (arr) => {
-        const pad = content - arr.length;
-        const left = Math.max(pad, 0);
-        return [['│', 'border'], [' ', 'gap'], ...arr, ...cells(' '.repeat(left), 'gap'), [' ', 'gap'], ['│', 'border']];
+// Elyra layout, white palette: white border, silver/grey text, cyan links
+const buildLines = (fancy) => {
+    const fg = (n) => (fancy ? `\x1b[38;5;${n}m` : '');
+    const c = {
+        reset: fancy ? '\x1b[0m' : '',
+        bold: fancy ? '\x1b[1m' : '',
+        dim: fancy ? '\x1b[2m' : '',
+        italic: fancy ? '\x1b[3m' : '',
+        white: fancy ? '\x1b[97m' : '',
+        silver: fg(250),
+        gray: fg(244),
+        cyan: fg(117)
     };
-    const center = (s, kind) => {
-        const t = cut(s, content);
-        const l = Math.floor((content - t.length) / 2);
-        return wrap([...cells(' '.repeat(l), 'gap'), ...cells(t, kind)]);
-    };
-    const edge = (l, m, r) => cells(l + m.repeat(inner) + r, 'border');
 
-    rows.push(edge('╭', '─', '╮'));
-    rows.push(wrap([]));
-    rows.push(center('E L Y R I N E', 'title'));
-    rows.push(center('B A I L E Y S', 'sub'));
-    rows.push(edge('├', '─', '┤'));
-    INFO.forEach(([k, v]) => {
-        const valueRoom = content - 4 - LABEL_WIDTH - 2;
-        rows.push(wrap([
-            ...cells('  › ', 'label'),
-            ...cells(k.padEnd(LABEL_WIDTH), 'label'),
-            ...cells('  ', 'gap'),
-            ...cells(cut(v, valueRoom), 'value')
-        ]));
-    });
-    rows.push(edge('├', '─', '┤'));
-    rows.push(center('Powered by Elyra Labs', 'sub'));
-    rows.push(edge('╰', '─', '╯'));
-    return rows;
+    const center = (s) => {
+        const v = vw(s);
+        const left = Math.max(Math.floor((WIDTH - v) / 2), 0);
+        return ' '.repeat(left) + s + ' '.repeat(Math.max(WIDTH - v - left, 0));
+    };
+    const left = (s, pad = 6) => ' '.repeat(pad) + s + ' '.repeat(Math.max(WIDTH - vw(s) - pad, 0));
+
+    // white -> silver gradient for the title
+    const gradient = (text, from = 255, to = 246) => {
+        const chars = [...text];
+        if (!fancy) return text;
+        return (
+            chars
+                .map((ch, i) => `${fg(Math.round(from + ((to - from) * i) / Math.max(chars.length - 1, 1)))}${ch}`)
+                .join('') + c.reset
+        );
+    };
+
+    const b = c.white;
+    const top = `${b}╭${'─'.repeat(WIDTH)}╮${c.reset}`;
+    const bottom = `${b}╰${'─'.repeat(WIDTH)}╯${c.reset}`;
+    const row = (s = '') => `${b}│${c.reset}${s}${b}│${c.reset}`;
+    const blank = row(' '.repeat(WIDTH));
+    const ornament = `${c.silver}✿${c.reset} ${c.gray}˖${c.reset} ${c.white}❀${c.reset} ${c.gray}˖${c.reset} ${c.silver}✿${c.reset}`;
+    const divider = row(center(`${c.gray}${'╌'.repeat(10)}${c.reset} ${c.white}❀${c.reset} ${c.gray}${'╌'.repeat(10)}${c.reset}`));
+
+    const version = pkg.version || '';
+    const kanji = `${c.white}●${c.reset}  ${c.bold}${c.silver}桜${c.reset}  ${c.dim}·${c.reset}  ${c.bold}${c.silver}ようこそ${c.reset}  ${c.white}●${c.reset}`;
+    const title = `${c.bold}${gradient(pkg.name || 'elyrine-baileys')}${version ? `  ${c.dim}${c.silver}v${version}${c.reset}` : ''}`;
+    const tagline = `${c.silver}Baileys v7 fork custom-built for Elyrine${c.reset}`;
+    const sub = `${c.dim}Interactive messages ${c.white}·${c.reset}${c.dim} native flow ${c.white}·${c.reset}${c.dim} link preview${c.reset}`;
+    const quote = `${c.italic}${c.dim}「 小さな桜、大きな夢 」${c.reset}`;
+
+    const info = [
+        ['Node', `${c.dim}${process.versions.node}${c.reset}`],
+        ['GitHub', `${c.cyan}${GITHUB}${c.reset}`],
+        ['Dev', `${c.silver}Lynx Decode (Arman Maulana)${c.reset}`],
+        ['Report', `${c.cyan}${CONTACT}${c.reset} ${c.dim}(developer / bug report)${c.reset}`]
+    ];
+    const labelWidth = Math.max(...info.map(([k]) => k.length));
+
+    return [
+        top,
+        blank,
+        row(center(ornament)),
+        row(center(kanji)),
+        blank,
+        row(center(title)),
+        row(center(tagline)),
+        row(center(sub)),
+        blank,
+        divider,
+        blank,
+        ...info.map(([k, v]) => row(left(`${c.white}▸${c.reset} ${c.white}${k.padEnd(labelWidth)}${c.reset}  ${v}`))),
+        blank,
+        row(center(quote)),
+        row(center(`${c.italic}${c.dim}Powered by Elyra Labs — ありがとう!${c.reset}`)),
+        blank,
+        row(center(ornament)),
+        bottom
+    ];
 };
 
 export function getBannerLines() {
-    return buildModel().map((row) => row.map(([ch]) => ch).join(''));
+    return buildLines(false);
 }
 
-const toneOf = (kind, w) => {
-    switch (kind) {
-        case 'border': return 0.2 + 0.6 * w;
-        case 'title': return 0.6 + 0.4 * w;
-        case 'sub': return 0.3 + 0.4 * w;
-        case 'label': return 0.25 + 0.35 * w;
-        case 'value': return 0.5 + 0.5 * w;
-        default: return 0.3 + 0.4 * w;
-    }
-};
-
-export function renderFrame(model = buildModel()) {
-    const reset = '\x1b[0m';
-    return model.map((row, y) => {
-        let out = '';
-        let last = '';
-        row.forEach(([ch, kind], x) => {
-            if (ch === ' ') {
-                out += ' ';
-                return;
-            }
-            const glow = 0.5 + 0.5 * Math.sin(x * 0.22 - y * 0.6);
-            const [r, g, b] = mix(BASE, colorAt(toneOf(kind, glow)), 1);
-            const style = kind === 'title' ? '\x1b[1m' : '';
-            const code = `${style}\x1b[38;2;${r};${g};${b}m`;
-            if (code !== last) {
-                out += code;
-                last = code;
-            }
-            out += ch;
-        });
-        return out + reset;
-    }).join('\n');
+export function renderFrame() {
+    return buildLines(true).join('\n');
 }
 
 export function printBanner() {
@@ -130,13 +124,6 @@ export function printBanner() {
     if (globalThis.__ElyrineBannerShown) return;
     globalThis.__ElyrineBannerShown = true;
 
-    const model = buildModel();
     const fancy = (Boolean(process.stdout.isTTY) || process.env.FORCE_COLOR !== undefined) && process.env.NO_COLOR === undefined;
-    if (!fancy) {
-        console.log('\n' + getBannerLines().join('\n') + '\n');
-        return;
-    }
-    console.log('\n' + renderFrame(model) + '\n');
+    console.log('\n' + (fancy ? renderFrame() : getBannerLines().join('\n')) + '\n');
 }
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) printBanner();

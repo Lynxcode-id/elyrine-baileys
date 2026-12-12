@@ -79,7 +79,8 @@ export function decryptMessageNode(stanza: any, meId: any, meLid: any, repositor
     };
     category: any;
     author: any;
-    decrypt(): Promise<void>;
+    decrypt(): Promise<number | undefined>;
 };
 
 export declare const RETRYABLE_ACK_CODES: Set<string>;
+export function getDecryptionRetryReason(error: any): number;

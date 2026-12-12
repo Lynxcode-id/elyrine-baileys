@@ -40,6 +40,7 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
     }): Promise<any>;
     jidToSignalProtocolAddress(jid: any): string;
     lidMapping: LIDMappingStore;
+    usernameMapping: import('./username-mapping.js').UsernameMappingStore;
     validateSession(jid: any): Promise<{
         exists: boolean;
         reason: string;

@@ -47,3 +47,6 @@ export function parseProductNode(productNode: any): {
     isHidden: boolean;
 };
 export function uploadingNecessaryImages(images: any, waUploadToServer: any, timeoutMs?: number): Promise<any[]>;
+export function parseProductGraphQL(node: any): any;
+export function parseCatalogGraphQL(data: any): any;
+export function parseCollectionsGraphQL(data: any): any;

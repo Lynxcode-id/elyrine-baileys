@@ -133,3 +133,6 @@ export function decryptMediaRetryData({ ciphertext, iv }: {
 }, mediaKey: any, msgId: any): proto.MediaRetryNotification & proto.MediaRetryNotification.$Properties;
 export function getStatusCodeForMediaRetry(code: any): any;
 import { proto } from '../../WAProto/index.js';
+export function isAnimatedWebp(buffer: Buffer): boolean;
+export function isAnimatedWebpFile(filePath: string): Promise<boolean>;
+export function getVideoMetadata(filePath: string): Promise<{ seconds: number; width: number; height: number } | undefined>;

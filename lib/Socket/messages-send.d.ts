@@ -332,6 +332,8 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
     onWhatsAppUsername: (...usernames: (string | { username: string; pin?: string | number; usernameKey?: string | number })[]) => Promise<{ jid: string; exists: boolean }[]>;
     getUsernames: (...jids: (string | string[])[]) => Promise<{ jid: string; username: string }[]>;
+    getLIDForUsername: (username: string) => Promise<string | null>;
+    getUsernameForLID: (lid: string) => Promise<string | null>;
     cancelPairingCode: () => boolean;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;

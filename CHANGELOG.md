@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.5 - 2026-12-12
+
+Ports three modules from Elyra Labs baileys.
+
+- feat(utils): `sendHumanized(sock, jid, content, options?, sendOptions?)`: `composing` / `paused` presence, a delay sized by the text (`wpm`, `minDelayMs`, `maxDelayMs`, `jitter`) and a per-chat queue so messages go out in order. `typing: false` and `queue: false` turn parts off.
+- feat(utils): anti-delete: `MessageStore` (in memory, TTL and per-chat limit), `createMessageStoreHandler`, `createAntiDeleteHandler` (`messages.update` revokes), `createAntiDeleteUpsertHandler` (revoke protocol messages), `isDeleteMessage`, `getDeletedMessageKey`.
+- feat(usync): `USyncBusinessProtocol`, `USyncPictureProtocol`, `USyncSidelistProtocol`, `USyncFeatureProtocol`, with `USyncQuery.withBusinessProtocol/withPictureProtocol/withSidelistProtocol/withFeatureProtocol` and `USyncUser.withPictureId/withVerifiedNameSerial/withBusinessProfileTag/withSidelistDelete`. The `side_list` of a result is now parsed into `sideList`.
+- not ported: Elyra's text status protocol, `bad-mac-handler` (replaced by the retry-reason fix in 1.3.4, it deleted session files), the bot framework and its builders.
+- the humanizer and the anti-delete store were exercised with stubs; the new USync protocols were only syntax-checked and never sent to WhatsApp.
+
+## 1.3.4 - 2026-12-12
+
+Ports the fixes of Baileys 7.2.1 that apply to elyrine.
+
+- fix(catalog): `getCatalog()` and `getCollections()` use the MEX queries WhatsApp Web uses (no more 408 timeouts) and address the owner by LID when known. Return types unchanged. `productCreate/Update/Delete` are untouched.
+- fix(retry): the resend budget is charged once per accepted id (`maxMsgRetryCount` now allows what it says); every id of a batched retry receipt is checked on its own.
+- fix(media): videos sent without `seconds`/`width`/`height` get them from the MP4 file (rotation aware, caller values win); animated WebP stickers get `isAnimated` from the file. New exports in `Utils/messages-media`: `getVideoMetadata`, `isAnimatedWebp`, `isAnimatedWebpFile`; new `Utils/audio-duration`.
+- fix(messages): quoted replies in 1:1 chats no longer set `contextInfo.remoteJid` when the quoted key only differs by device suffix or LID/PN alias; `ptvMessage` gets `mediatype="ptv"`; poll option lookup knows `pollCreationMessageV5/V6`.
+- fix(retry): a decryption failure now carries its reason into the retry receipt (ported from elaina-baileys). `Bad MAC` / `No matching sessions` map to `SignalErrorBadMac`, missing session or sender key to `SignalErrorNoSession`; `decrypt()` returns the code and `sendRetryRequest(node, forceIncludeKeys, errorCode)` sends it in `<retry error>`. A MAC error now recreates the session immediately (the rule already existed in `MessageRetryManager` but was never fed a code). The session is only deleted for a failed 1:1 `msg` / `pkmsg` payload, never for a failed sender key, and in groups it is the participant's session, not the group's. Expected session failures are logged at debug instead of error. No session files are removed beyond that one session.
+- fix(send): when WhatsApp refuses the pre-keys of some devices the send goes to the devices that can be reached and fails only when none is left (1:1 and group sender keys).
+- fix(send): device lookups force-refresh sessions only for newly mapped LIDs. `lidMapping.getLIDsForPNs(pns, { useUSync: false })` is a local-only lookup.
+- fix(usync): the bot profile protocol reads the `<bot>` node and returns `null` for a bot without a public profile.
+- fix(groups): `groupParticipantsUpdate` results carry `phoneNumber` in LID groups; group notification stubs keep the author's push name.
+- fix(communities): `communityMetadata()` and `communityFetchAllParticipating()` read the `<group>` nodes the server answers with.
+- fix(newsletter): `newsletterCreate` returns the channel when it has no picture.
+- already in elyrine, unchanged: single encryption of retry resends, `markOnlineOnConnect: false`, sound sticker unwrap, `<enc mediatype>` of wrapped media, server thumbnails for channel media.
+- feat(username): LID <-> username mapping like `lid-mapping`, ported from elaina-baileys: `signalRepository.usernameMapping` (namespace `username-mapping`, two-way, cached, case-insensitive, validated; a username that moves to another LID releases the old mapping, a deleted username removes both directions). New socket APIs `getLIDForUsername()` and `getUsernameForLID()` (USync fallback when not cached). Mappings are learned from incoming messages (`remoteJidUsername` / `participantUsername`, never from our own `fromMe` messages), MEX notifications, contact sync (`lidContactAction`, contact action) and USync contact/username results. New event `username-mapping.update` with `{ lid, username }` (`username: null` on delete) and `username.update`.
+- feat(username): MEX notifications `UsernameSetNotification`, `UsernameDeleteNotification`, `UsernameUpdateNotification` and `AccountSyncUsernameNotification` are parsed (PIN, state, context, hash); our own username is kept in `creds.me.username`. New `Utils/username-notification`.
+- not ported: audio duration reader for audio (starforge already computes it), protococktail, and the elaina Rust shim (`@rexxhayanasi/wangcap-id-bridge`: XEdDSA, libsignal curve, WABinary encode). elyrine already runs on `whatsapp-rust-bridge`, so the shim would be a second native dependency for a small gain (the commit itself measures 20.6 -> 18.5 ms per new 1:1 session).
+- change(banner): startup banner now uses the Elyra layout in a white palette (white border, silver text) and shows the GitHub repo (`github.com/Lynxcode-id/elyrine-baileys`) and the developer / bug report contact (6281362133135). `ELYRINE_BANNER=0` still hides it.
+- checked with `node --check` only; not tested against real WhatsApp servers.
+
 ## 1.3.0 - 2026-12-08
 
 Ports the socket lifecycle from Baileys 7.1.0 / 7.1.1.

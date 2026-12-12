@@ -3,10 +3,10 @@
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
 <p align="center">
-   <b>Baileys V7 Fork yang dirancang khusus untuk bot Elyrine.</b><br>
+   <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.3.0-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.3.5-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.3.0 |
+| **Version** | 1.3.5 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -162,6 +162,32 @@ await sock.revokeNewsletterStatus(jid, statusId)
 - `albumParentKey` in a media message attaches it to an existing album.
 - `AnchorGuard: true` in `makeWASocket` config enables the optional anti-crash guard (package must be installed).
 - `TTLCache`, `nativeFlowButtonsViolateConstraints`, voice-recognition binding.
+
+## 🛡️ Humanizer, Anti-Delete and extra USync (from Elyra)
+
+```js
+import { sendHumanized, MessageStore, createMessageStoreHandler, createAntiDeleteHandler } from 'elyrine-baileys'
+
+// 1) Humanized sending: typing presence + a delay sized by the text, queued per chat so messages keep their order
+await sendHumanized(sock, jid, { text: 'hello there' }, { wpm: 200, minDelayMs: 900, maxDelayMs: 12000, jitter: 0.25 })
+
+// 2) Anti-delete: keep recent messages, get the original back when someone revokes it
+const store = new MessageStore({ maxMessagesPerChat: 1000, ttl: 24 * 60 * 60 * 1000 })
+sock.ev.on('messages.upsert', createMessageStoreHandler(store))
+sock.ev.on('messages.update', createAntiDeleteHandler(store, info => {
+    console.log('deleted by', info.deletedBy, info.originalMessage)
+}))
+
+// 3) Extra USync protocols
+import { USyncQuery, USyncUser } from 'elyrine-baileys'
+const query = new USyncQuery().withBusinessProtocol().withPictureProtocol('image')
+query.withUser(new USyncUser().withId('628xxxxxxxx@s.whatsapp.net'))
+const result = await sock.executeUSyncQuery(query)
+```
+
+- `sendHumanized(sock, jid, content, options?, sendOptions?)`: `typing: false` skips presence, `queue: false` skips the per-chat queue.
+- `MessageStore` keeps messages in memory only (default 24h, 1000 per chat); `getDeletedMessage`, `getDeletedMessagesByChat`, `getStats` and `clear` are available.
+- New `USyncQuery` methods: `withBusinessProtocol()`, `withPictureProtocol(type)`, `withSidelistProtocol()` and `withFeatureProtocol(features)`; new `USyncUser` fields: `withPictureId`, `withVerifiedNameSerial`, `withBusinessProfileTag`, `withSidelistDelete`. The side list of a result is returned in `result.sideList`.
 
 ## 📚 Core documentation (from itsliaaa/baileys)
 The sections below are the original documentation, kept in full and adapted to the `elyrine-baileys` name.

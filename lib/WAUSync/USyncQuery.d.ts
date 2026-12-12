@@ -17,4 +17,8 @@ export class USyncQuery {
     withBotProfileProtocol(): this;
     withLIDProtocol(): this;
     withUsernameProtocol(): this;
+    withBusinessProtocol(profileVersion?: string): this;
+    withPictureProtocol(type?: string): this;
+    withSidelistProtocol(useLidAddressing?: boolean): this;
+    withFeatureProtocol(features?: string[]): this;
 }

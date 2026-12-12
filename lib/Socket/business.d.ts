@@ -62,7 +62,7 @@ export function makeBusinessSocket(config: any): {
     updateCoverPhoto: (photo: any) => Promise<any>;
     removeCoverPhoto: (id: any) => Promise<any>;
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
-    sendRetryRequest: (node: any, forceIncludeKeys?: boolean) => Promise<void>;
+    sendRetryRequest: (node: any, forceIncludeKeys?: boolean, errorCode?: number) => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
@@ -389,6 +389,8 @@ export function makeBusinessSocket(config: any): {
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
     onWhatsAppUsername: (...usernames: (string | { username: string; pin?: string | number; usernameKey?: string | number })[]) => Promise<{ jid: string; exists: boolean }[]>;
     getUsernames: (...jids: (string | string[])[]) => Promise<{ jid: string; username: string }[]>;
+    getLIDForUsername: (username: string) => Promise<string | null>;
+    getUsernameForLID: (lid: string) => Promise<string | null>;
     cancelPairingCode: () => boolean;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
