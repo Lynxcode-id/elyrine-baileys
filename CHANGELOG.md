@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.4.2 - 2026-12-14
+
+Ports the rest of elaina-baileys 1.5.0 plus the built-in View Once.
+
+- feat(view-once): socket option `viewOnce: { placeholderResend, spoofAndroid }` (both default `false`). `readViewOnce(conn, quoted, { store })` reads a view-once message, through the in-memory store (`loadMessageById`, two-way PDO aliases) or from the quoted message directly. `spoofAndroid` logs in as Android (no `webInfo`).
+- behavior change: an unavailable `view_once` placeholder is now acked without a PDO resend unless `viewOnce.placeholderResend` is `true`.
+- feat(audio-sticker): `buildAudioStickerMessage`, `prepareAudioStickerMessage`, `sock.sendStAudioMessage(jid, content, options)` (sticker, image or video in; ffmpeg for video).
+- feat(interactive): structured `interactive`, `replyButtons`, `template`, `list`, `nativeFlowResponse` content in `generateWAMessageContent`, plus the builders in `Utils/interactive` and the new native flows (`account_authentication_request`).
+- feat(ai-rich): MessageBuilder/AiRich updated to the Elaina version (code, map, latex, grid image, dynamic submessages, A2UI choices).
+- feat(newsletter): `view_role` is always sent on metadata queries; `newsletterUpdateAdminProfileSetting`, `newsletterUpdateReactions`. The new METADATA query id is tried first and retried once with the legacy id on 400/404. Mex errors now carry the query id.
+- feat(theme): `sock.setThemeGroup` and `Utils/chat-theme` (wallpaper presets, stock wallpapers); `relayMessage` takes `mediaType` and `messageType` overrides.
+- feat(media): ffprobe fallback (`probeVideo`) for video duration and size when moov metadata is missing (group status video); `getStream` accepts uppercase `HTTPS://` and `DATA:`.
+- chore: WhatsApp client revision `2.3000.1058857603`.
+- not ported: GroupCipher Rust bridge (new dependency), WAProto additions of 1.5.0 not used by these features, `edit=1` AiRich edit specifics, Elaina `modern.js` helpers.
+- everything was checked offline only (syntax, stubs, proto round trips); none of it was run against WhatsApp.
+
+## 1.4.0 - 2026-12-13
+
+Ports the browser and media variant updates of elaina-baileys 1.5.0.
+
+- fix(browser): the Android path works again. `Browsers.android(browser, version?)` is now `['Android', browser, version]` (it was `[browser, 'Android', '']`), and the Android check (`isAndroidBrowser`) looks at the OS and the browser name, so both shapes are detected. Login payload `Platform.ANDROID` without `webInfo`, and the companion `platformType` `ANDROID_PHONE`, follow from it.
+- feat(browser): `Browsers.appropriate(name)` returns the tuple for the host OS (`Mac OS`, `Windows`, `Android` on Termux, `Ubuntu`) with the real OS release. Names and versions are validated by regex, with a stepped fallback (OS default version, then `['Ubuntu', 'Chrome', '22.04.4']`), so a bad value never throws while the socket starts. Every `Browsers.*` helper takes an optional version.
+- feat(browser): `makeSocket` runs the configured `browser` through `sanitizeBrowser`; the old `['Chrome', 'Android', '']` shape is still accepted and mapped to `['Android', 'Chrome', '14.0.0']`. New exports: `isAndroidBrowser`, `sanitizeBrowser`, `BrowserTuple` type.
+- feat(media): `getMediaVariants(messages)` and `getMediaVariant(message, messages, { quality })` group HD, HEVC and motion-photo children with their SD parent through `messageAssociation`.
+- the Android login path was exercised only up to the login payload; it was never run against WhatsApp.
+- already in elyrine: the Message proto types of 1.5.0, MP4 moov video metadata, animated WebP detection, the same-chat reply `remoteJid` fix.
+- not ported: the Rust GroupCipher (`wangcap-id-bridge`), `sendStAudioMessage` / audio sticker payload, AiRich edits (`edit=1`), interactive message delivery without `additionalNodes`, group status video metadata, newsletter admin profile mutation, wallpaper update, WA client revision bump.
+
 ## 1.3.5 - 2026-12-12
 
 Ports three modules from Elyra Labs baileys.

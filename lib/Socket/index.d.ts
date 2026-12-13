@@ -258,7 +258,9 @@ declare function makeWASocket(config: any): {
     newsletterUpdate: (jid: any, updates: any) => Promise<any>;
     newsletterSubscribers: (jid: any) => Promise<any>;
     newsletterSubscribed: () => Promise<any>;
-    newsletterMetadata: (type: any, key: any) => Promise<any>;
+    newsletterMetadata: (type: string, key: string, options?: { viewRole?: 'GUEST' | 'ADMIN' | 'OWNER' | 'SUBSCRIBER'; fetchCreationTime?: boolean; fetchFullImage?: boolean; fetchViewerMetadata?: boolean }) => Promise<any>;
+    newsletterUpdateAdminProfileSetting: (jid: string, enabled: boolean) => Promise<{ id: string; state?: string }>;
+    newsletterUpdateReactions: (jid: string, setting: 'ALL' | 'BASIC' | 'NONE' | 'BLOCKLIST') => Promise<any>;
     newsletterFollow: (jid: any) => Promise<any>;
     newsletterUnfollow: (jid: any) => Promise<any>;
     newsletterMute: (jid: any) => Promise<any>;

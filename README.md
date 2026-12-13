@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.3.5-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.4.2-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.3.5 |
+| **Version** | 1.4.2 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -418,6 +418,23 @@ const connectToWhatsApp = async () => {
 
 connectToWhatsApp()
 ```
+
+#### 🖥️ Browser identity (`Browsers`)
+
+```javascript
+import { makeWASocket, Browsers } from 'elyrine-baileys'
+
+makeWASocket({ auth: state, browser: Browsers.appropriate('Chrome') }) // picks the OS of the machine the bot runs on
+makeWASocket({ auth: state, browser: Browsers.android('Chrome') })     // ['Android', 'Chrome', '14.0.0'], Android login path
+```
+
+- `Browsers.appropriate(name)`: `Mac OS` on macOS, `Windows` on Windows, `Android` on Termux, `Ubuntu` on Linux, with the real OS release as the version. Because Termux gives `Android`, it takes the Android path on its own.
+- The Android path (login `Platform.ANDROID`, no `webInfo`, companion platform `ANDROID_PHONE`) is used whenever the OS or the browser name is Android. It is experimental and logs a warning.
+- Names and versions are validated; anything invalid falls back to a safe tuple instead of throwing. `isAndroidBrowser()` and `sanitizeBrowser()` are exported.
+
+#### 🖼️ Media variants
+
+`getMediaVariants(messages)` groups an SD message with its HD, HEVC or motion-photo child (via `messageAssociation`) and `getMediaVariant(message, messages, { quality })` returns the one you want (`'best'`, `'hd'`, `'hevc'`, `'motion'`, `'sd'`).
 
 #### ♻️ Socket lifecycle (`autoConnect: false`)
 
@@ -2256,3 +2273,20 @@ This fork includes additional enhancements and modifications by [Lia Wynn](https
 
 ## 📄 License
 MIT – see [LICENSE](LICENSE).
+
+## 1.4.2 additions
+
+```js
+// View once
+const sock = makeWASocket({ viewOnce: { placeholderResend: true, spoofAndroid: false } })
+const media = await readViewOnce(sock, quotedMessage, { store })
+
+// Audio sticker
+await sock.sendStAudioMessage(jid, { sticker: { url: './a.webp' }, audio: { url: './a.mp3' } })
+
+// Group theme and newsletter admin profile
+await sock.setThemeGroup(groupJid, { /* wallpaper / theme */ })
+await sock.newsletterUpdateAdminProfileSetting(newsletterJid, true)
+```
+
+Structured `interactive`, `replyButtons`, `template` and `list` content go straight into `sendMessage`. See CHANGELOG 1.4.2.

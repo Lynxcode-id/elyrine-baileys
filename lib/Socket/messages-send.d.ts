@@ -39,6 +39,10 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
     updateMediaMessage: (message: any) => Promise<any>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<proto.WebMessageInfo | undefined>;
     /** Elyrine: send a link preview with an auto-ratio thumbnail (chat, group, status, channel) */
+    sendStAudioMessage: (jid: string, content: import('../Utils/audio-sticker.js').AudioStickerContent, options?: any) => Promise<any>;
+    setThemeGroup: (jid: string, content: import('../Utils/chat-theme.js').ChatThemeContent, options?: any) => Promise<any>;
+    setThemGroup: (jid: string, content: import('../Utils/chat-theme.js').ChatThemeContent, options?: any) => Promise<any>;
+    setTgemGroup: (jid: string, content: import('../Utils/chat-theme.js').ChatThemeContent, options?: any) => Promise<any>;
     sendLinkPreview: (jid: any, input: string | (import('../Utils/link-preview.js').CustomLinkPreview & {
         text?: string;
         url?: string;

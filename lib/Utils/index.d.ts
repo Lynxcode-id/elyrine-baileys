@@ -25,3 +25,8 @@ export * from "./stanza-ack.js";
 export * from './reconnect.js';
 export * from "./humanizer.js";
 export * from "./anti-delete.js";
+export * from './media-variants.js';
+export * from "./audio-sticker.js";
+export * from "./chat-theme.js";
+export * from "./view-once.js";
+export * from "./interactive.js";
