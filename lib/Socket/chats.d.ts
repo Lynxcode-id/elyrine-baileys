@@ -73,6 +73,8 @@ export function makeChatsSocket(config: any): {
     } | undefined>;
     resyncAppState: (...args: any[]) => Promise<any>;
     chatModify: (mod: any, jid: any) => Promise<void>;
+    assignChat: (jid: string, agentId: string) => Promise<void>;
+    unassignChat: (jid: string) => Promise<void>;
     cleanDirtyBits: (type: any, fromTimestamp: any) => Promise<void>;
     addOrEditContact: (jid: any, contact: any) => Promise<void>;
     removeContact: (jid: any) => Promise<void>;

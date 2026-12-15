@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.5.0 - 2026-12-15
+
+Port Baileys 7.2.2 (belum dites ke WhatsApp asli).
+
+- Sticker dengan suara: `sendMessage(jid, { sticker, sound })` (Ogg Opus / MP4-M4A, maks 1MB & 30 detik).
+- Kirim ke kontak tetap jalan walau device sendiri tidak bisa dienkripsi (#3101).
+- macOS Desktop dengan full history connect lagi (#3128); pairing code menerima nama browser custom (#3129).
+- Retry mengikuti WA Web & menghormati `maxMsgRetryCount`; counter tidak hilang saat gagal (#3107, #3113).
+- Chat restricted masuk sebagai placeholder + alasan `sender_drop` (#3127).
+- Hardening: pesan diterima tidak lagi di-cache untuk retry (inferensi dari advisory keamanan Baileys, detail aslinya tidak tersedia).
+- Download ranged (`startByte`/`endByte`) diperbaiki (#3108).
+- Produk create/update/delete via GraphQL (tidak timeout lagi) (#3130).
+- `makeKeyedMutex().exclusive()` (#3058).
+- Chat assignment (#3110, versi minimal): `assignChat(jid, agentId)`, `unassignChat(jid)`, event `chat-assignment.update`.
+- Sudah ada di Elyrine: #3102, #3104. Tidak berlaku: #3080, #3119.
+
+## 1.4.5 - 2026-12-14
+
+Completes the WAProto sync with elaina-baileys 1.5.0. Everything is additive; nothing that was in elyrine was changed.
+
+- feat(proto): 24 new message types: `LIDMigrationMapping`, `LIDMigrationMappingSyncPayload`, `Reportable`, `RecoverableHistoryConversation`, `StatusPixKey`, `ConversationDraft`, `DraftMessageSync`, `PaymentMoney`, `OrderDetails`, `OfferClaim`, `PaymentTransactionMetadata`, `PaymentTransactionInfo`, `BotResponsePartMetadata`, `DeviceCapabilities.{DraftSync,AiMuseJarvisGzip,RecentConversationsOnDemand}`, `Message.ChatModeFutureProof`, `Message.CompanionRecoveryKeyDistribution`, `Message.Call.ReasonForCalling`, `Message.ProtocolMessage.SyncRequestMutationRetry`, `Message.StickerPackMessage.Sticker.Audio`, `SessionStructure.PendingKyberPreKey`, `SyncActionValue.{TeeClusterAssignmentAction,BusinessFolderChatPreferenceAction}`.
+- feat(proto): the remaining fields on existing classes: `DeviceCapabilities` (draftSync, recentConversationsOnDemand, aiMuseJarvisGzip), `Conversation.draft`, `Field.notReportableMinVersion`, `InteractiveAnnotation` (pixKey, sticker), `MsgOpaqueData` (pollShuffleOptions, openingEncryptionNoticeOrigin), `ProtocolMessage` (companionRecoveryKeyDistribution, syncRequestMutationRetry, draftMessageSync), `CompanionEphemeralIdentity.offeredSuite`, `PrimaryEphemeralIdentity.selectedSuite`, `BotMetadata.responsePartMetadata`, `SessionStructure.pendingKyberPreKey`, `WebMessageInfo.paymentTransactionInfo`, `Sticker.audio`, `SyncActionValue` (teeClusterAssignmentAction, businessFolderChatPreferenceAction), `Call.reasonForCalling`, `MessageContextInfo.chatModeFutureProof`, `HistorySync` (spieKey, omittedConversationsProvided, repeated omittedConversations).
+- enum fields (`chatMode`, `keyType`, `action`, `clearReason`, `offeredSuite`, ...) are plain numbers, not named enums.
+- skipped on purpose: `Conversation.unreadReplyToMyMessageCount`, `ExtendedTextMessage.faviconMMSMetadata` (elyrine already has it as `faviconMmsMetadata`).
+- checked with 39 encode/decode/fromObject/toObject round trips and field-number collision checks; `index.d.ts` was not type-checked (no tsc here). Not run against WhatsApp.
+
 ## 1.4.2 - 2026-12-14
 
 Ports the rest of elaina-baileys 1.5.0 plus the built-in View Once.
@@ -13,7 +39,8 @@ Ports the rest of elaina-baileys 1.5.0 plus the built-in View Once.
 - feat(theme): `sock.setThemeGroup` and `Utils/chat-theme` (wallpaper presets, stock wallpapers); `relayMessage` takes `mediaType` and `messageType` overrides.
 - feat(media): ffprobe fallback (`probeVideo`) for video duration and size when moov metadata is missing (group status video); `getStream` accepts uppercase `HTTPS://` and `DATA:`.
 - chore: WhatsApp client revision `2.3000.1058857603`.
-- not ported: GroupCipher Rust bridge (new dependency), WAProto additions of 1.5.0 not used by these features, `edit=1` AiRich edit specifics, Elaina `modern.js` helpers.
+- feat(proto): 18 additive WAProto fields from 1.5.0 (ExtendedTextMessage.canonicalUrl, HydratedURLButton.webviewInteraction, HistorySyncConfig.supportDraftSync/supportOmittedConversationIndex, ProtocolMessage.messageEditDisplayType, Message.newsletterFollowerInviteMessage/newsletterAdminProfileMessageV2, AIRichResponseUnifiedResponse.gzipData, and others). Nothing existing was changed; field numbers were checked against the old classes for collisions, and encode/decode round trips pass.
+- not ported: GroupCipher Rust bridge (new dependency), the other 1.5.0 proto types and fields (DraftSync, payment, Conversation.draft and similar new types), `edit=1` AiRich edit specifics, Elaina `modern.js` helpers.
 - everything was checked offline only (syntax, stubs, proto round trips); none of it was run against WhatsApp.
 
 ## 1.4.0 - 2026-12-13
