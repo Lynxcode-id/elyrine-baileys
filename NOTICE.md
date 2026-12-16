@@ -46,7 +46,16 @@ Original attribution, the notice above, and the MIT license terms of every upstr
 
 - Elaina Baileys by Rexx Hayanasi: merged modules, VoIP (derived from ShellTear's `baileys-caller`).
 - NIXCODE MessageBuilder by Nixel: the watermark in `lib/MessageBuilder/index.js` must stay, and the library must not be resold or redistributed as a standalone product.
-- Axleys by axmisu: `newsletterCanPostStatus`, `albumParentKey`.
+- Axleys by axmisu: `albumParentKey`.
 
 Elyrine-specific work: the adaptive link preview engine (`lib/Utils/link-preview.js`), `sendLinkPreview()`, packaging and renaming.
 
+## Elaina Baileys attribution
+
+Several modules in Elyrine Baileys come from **elaina-baileys** by Rexx Hayanasi, and the credit stays with them:
+
+- Original repository: https://github.com/rexxzyid/elaina-baileys
+- npm package: `@rexxhayanasidev/elaina-baileys`
+- Used from elaina-baileys 1.4.9 and 1.5.0: MessageBuilder (Button / ButtonV2 / Carousel / AIRich / Toolkit), VoIP + WASM, auth stores (Postgres / MySQL / MongoDB / Redis / NekoDB), TTL cache, modern messages, voice recognition, native-flow checks, AnchorGuard hook and standalone helpers.
+
+Elaina Baileys' own notices are preserved: its upstream copyright and permission notice (`LICENSE`), the MessageBuilder watermark in `lib/MessageBuilder/index.js`, and the credit for the VoIP tree derived from `baileys-voip` by WhiskeySockets (MIT) and `baileys-caller` by ShellTear. Please do not remove this section.

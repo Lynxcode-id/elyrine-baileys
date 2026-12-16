@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.6.1 - 2026-12-16
+
+Atribusi dan penghapusan fitur yang tidak berfungsi.
+
+- Credit elaina-baileys dilengkapi sesuai permintaan pengembangnya (issue #1): tautan repo asli https://github.com/rexxzyid/elaina-baileys dan nama package `@rexxhayanasidev/elaina-baileys` ada di README (tabel sumber dan bagian Credits), NOTICE.md (section baru), dan `contributors` di package.json. `NOTICE.md` ikut terbit di npm.
+- Dihapus karena tidak berfungsi: fitur newsletter status (`sendNewsletterStatus`, `sendNewsletterStatusReaction`, `revokeNewsletterStatus`, `getNewsletterStatuses`, `getNewsletterStatusUpdates`) beserta `lib/Utils/newsletter-status.*`, tipe, dan bagian README/NOTICE-nya. Opsi `newsletterStatus` di modern messages dan `albumParentKey` tidak diubah.
+- Permintaan maaf kepada pengembang elaina-baileys ditambahkan di bagian paling bawah README.
+- Tautan lama `github.com/rexxhayanasi` diganti ke repo asli.
+
+## 1.6.0 - 2026-12-16
+
+Port Baileys 7.2.3 (belum dites ke WhatsApp asli).
+
+- Reaksi channel dikirim sebagai `<reaction>` dengan `server_id` dan menunggu ack; `newsletterReactMessage` melempar error kalau ditolak (#3141).
+- Balasan di channel mengutip post; kutipan dari chat lain dibuang; link di post baru dikirim sebagai link post (#3144).
+- Reaksi ke status kontak sampai ke pemilik status dan device sendiri (#3150).
+- `updateProfileStatus` memakai request baru (About), kosong = hapus (#3151).
+- Receipt untuk pesan sendiri di chat 1:1 punya alamat yang benar (#3140); receipt yang gagal tidak membuang pesan (#3143).
+- `shouldIgnoreJid` tidak memblokir pesan sync dari device sendiri (#3145).
+- Keep-alive menutup koneksi mati (408); edge routing tersimpan dipakai lagi (#3146, #3137).
+- Retry: HP ditanya sekali, tidak untuk pesan yang tidak bisa dikirim HP (sender_drop, hosted, bot, view-once, lebih dari 14 hari); permintaan dibatalkan kalau pesan datang (#3142).
+- Hitungan retry dibaca sekali per request (#3149); pesan grup bisa dikirim ulang ke beberapa anggota (#3124).
+- Pesan dari HP (placeholder resend) punya event `messages.upsert` sendiri dengan `requestId` (#3156).
+- Chat pin tetap setelah scan QR pertama (#3152); `chats.update` membawa timer disappearing chat 1:1 (#3153).
+- Username masuk ke `key.remoteJidUsername` / `key.participantUsername` (#3155); anggota grup ganti nomor sampai ke `group-participants.update` (#3123).
+- Download media (termasuk history sync dan app state) lewat `fetchAgent` (#3154).
+- Perbaikan kecil: `HttpError` menggantikan `Boom` yang tertinggal, `logger` di newsletter.
+- Belum dipindah: tipe `newsletterMetadata` baru (#3147), wrapper `sock.downloadMediaMessage` dengan agent per panggilan.
+
 ## 1.5.0 - 2026-12-15
 
 Port Baileys 7.2.2 (belum dites ke WhatsApp asli).
@@ -156,7 +185,7 @@ Ports the parts of Baileys 7.1.0 / 7.1.1 that fit Elyrine's architecture.
 - feat: `sock.sendLinkPreview()` for chats, groups, status and channels.
 - feat: SSRF guard for every link preview request and redirect hop; optional `link-preview-js` support.
 - feat: merge from Elaina Baileys: MessageBuilder (`MB`), VoIP, Postgres/MySQL/Mongo/Redis/NekoDB auth, TTL cache, modern messages, newsletter status, voice recognition, native-flow helpers, optional AnchorGuard.
-- feat: merge from Axleys: `newsletterCanPostStatus()`, `albumParentKey`.
+- feat: merge from Axleys: `albumParentKey`.
 - chore: rename identity (package, repository, constants, sticker pack defaults); credits preserved.
 
 ## 0.5.6 - 2026-11-14

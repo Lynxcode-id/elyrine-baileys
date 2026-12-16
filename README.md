@@ -1,4 +1,4 @@
-# 🍃 elyrine-baileys
+# 🌸 elyrine-baileys
 
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.5.0-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.6.1-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.1 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -31,7 +31,9 @@
 - [Link Preview (adaptive ratio)](#-link-preview-adaptive-ratio)
 - [Merged modules](#-merged-modules)
 - [Core documentation](#-core-documentation-from-itsliaaabaileys)
+- [1.5.0 – 1.6.0 additions](#150--160-additions-baileys-722-and-723)
 - [Credits](#-credits)
+- [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
 ## 💡 Why Elyrine Baileys
 This build is customised for the **Elyrine bot** script. It keeps the lightweight Baileys v7 base of `itsliaaa/baileys`, then adds the missing pieces from `elaina-baileys` and `axleys`, and a new link preview engine that never distorts thumbnails.
@@ -39,15 +41,15 @@ This build is customised for the **Elyrine bot** script. It keeps the lightweigh
 - 🖼️ Link preview thumbnails keep the **original aspect ratio** (16:9 stays 16:9, 1:1 stays 1:1, 9:16 stays 9:16) and the HQ image is sent at its **real resolution**.
 - 📣 `sendLinkPreview()` works for chats, groups, status and channels (swch).
 - 🧱 NIXCODE MessageBuilder (`Button`, `ButtonV2`, `Carousel`, `AIRich`, `Toolkit`) included.
-- 📞 VoIP calling stack, extra auth stores, newsletter status tools.
+- 📞 VoIP calling stack and extra auth stores.
 - 🚫 No obfuscation, no auto-follow channel behaviour.
 
 ## 🔀 What is merged from where
 | Source | What Elyrine takes |
 |---|---|
 | [itsliaaa/baileys](https://github.com/itsliaaa/baileys) 0.5.6 | Base: Baileys v7, albums, interactive/rich messages, sticker pack, newsletter media fix, Rust-WASM signal, in-memory store |
-| [elaina-baileys](https://github.com/rexxhayanasi) 1.4.9 | MessageBuilder, VoIP + WASM assets, Postgres/MySQL/Mongo/Redis/NekoDB auth, TTL cache, modern messages, newsletter status, voice recognition, native-flow checks, AnchorGuard hook |
-| axleys 1.5.8 | `newsletterCanPostStatus()`, `albumParentKey` (the rest already existed in the base) |
+| [elaina-baileys](https://github.com/rexxzyid/elaina-baileys) (`@rexxhayanasidev/elaina-baileys`) 1.5.0 | MessageBuilder, VoIP + WASM assets, Postgres/MySQL/Mongo/Redis/NekoDB auth, TTL cache, modern messages, voice recognition, native-flow checks, AnchorGuard hook |
+| axleys 1.5.8 | `albumParentKey` (the rest already existed in the base) |
 | Elyrine (new) | Adaptive link preview engine, `sendLinkPreview()`, SSRF guard, HQ-by-default previews |
 
 > [!NOTE]
@@ -148,15 +150,6 @@ import { makeVoipClient } from 'elyrine-baileys'
 const voip = await makeVoipClient(sock)
 ```
 Needs `@roamhq/wrtc`. Audio/video feeders: `AudioFeeder`, `VideoFeeder`.
-
-### Channel (newsletter) tools
-```js
-await sock.newsletterCanPostStatus(jid)          // { canPost, canPostMusic, capabilities }
-await sock.sendNewsletterStatus(jid, content)
-await sock.getNewsletterStatuses(jid)
-await sock.sendNewsletterStatusReaction(jid, serverId, '🔥')
-await sock.revokeNewsletterStatus(jid, statusId)
-```
 
 ### Misc
 - `albumParentKey` in a media message attaches it to an existing album.
@@ -2262,10 +2255,10 @@ Full credit is attributed to the original maintainers and contributors of Bailey
 This fork includes additional enhancements and modifications by [Lia Wynn](https://github.com/itsliaaa) (`@itsliaaa/baileys`, base of this project).
 
 **Merged lineage**
-- **Elaina Baileys** by [Rexx Hayanasi](https://github.com/rexxhayanasi) – merged modules and compatibility work
+- **Elaina Baileys** by Rexx Hayanasi – original repository: [rexxzyid/elaina-baileys](https://github.com/rexxzyid/elaina-baileys), npm package: [`@rexxhayanasidev/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys). Merged modules and compatibility work: MessageBuilder (Button / ButtonV2 / Carousel / AIRich / Toolkit), VoIP + WASM, auth stores (Postgres / MySQL / MongoDB / Redis / NekoDB), TTL cache, modern messages, voice recognition, native-flow checks, AnchorGuard hook and standalone helpers
 - **NIXCODE MessageBuilder** by **Nixel** (contributor: Ahmad tumbuh kembang) – watermark kept in `lib/MessageBuilder/index.js`, do not remove it
 - **VoIP stack** derived from `baileys-caller` by **ShellTear**
-- **Axleys** by **axmisu** – `newsletterCanPostStatus`, `albumParentKey`
+- **Axleys** by **axmisu** – `albumParentKey`
 - Link preview metadata: [link-preview-js](https://github.com/OP-Engineering/link-preview-js)
 
 > [!CAUTION]
@@ -2273,6 +2266,50 @@ This fork includes additional enhancements and modifications by [Lia Wynn](https
 
 ## 📄 License
 MIT – see [LICENSE](LICENSE).
+
+## 1.5.0 – 1.6.0 additions (Baileys 7.2.2 and 7.2.3)
+
+### Sticker with sound
+```js
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' }, sound: { url: './sound.ogg' } })
+```
+The sound is Ogg Opus or MP4/M4A, up to 1 MB and 30 seconds. Chats that cannot carry it get the plain sticker.
+
+### Chat assignment (WhatsApp Business)
+```js
+await sock.assignChat(jid, agentId)
+await sock.unassignChat(jid)
+sock.ev.on('chat-assignment.update', updates => console.log(updates)) // [{ jid, agentId }]
+```
+This is the minimal version: it sends the assignment and reports changes from other devices. Agent listing is not included yet.
+
+### Products
+`productCreate`, `productUpdate` and `productDelete` use the catalog GraphQL endpoint, so they no longer time out.
+
+### Mutex
+`makeKeyedMutex().exclusive(task)` runs a task while holding every key. The unkeyed `mutex(task)` still works and logs a one-time deprecation warning.
+
+### Channels and statuses (7.2.3)
+```js
+// channel reaction: the post's key must carry server_id (kept for posts sent by this socket)
+await sock.sendMessage(channelJid, { react: { text: '💚', key: post.key } })
+// reaction to a contact's status: pass the status key with its participant
+await sock.sendMessage('status@broadcast', { react: { text: '💚', key: msg.key } })
+// About: an empty string clears it
+await sock.updateProfileStatus('hello')
+```
+A reply in a channel quotes the post, and a new channel post with a link is sent as a link post.
+
+### Connection and retries (7.2.2 and 7.2.3)
+- Keep-alive closes a dead connection with `DisconnectReason.connectionLost` (408) when a ping gets no answer within `keepAliveIntervalMs` plus 5 seconds.
+- Saved edge routing is used again on the default address.
+- Retries respect `maxMsgRetryCount`, and the phone is asked for a missing message once.
+- A message that cannot be decrypted because the chat is restricted arrives as a placeholder with the reason in `messageStubParameters[1]`.
+- Media downloads (including history sync and app state) go through `fetchAgent`, for example a `SocksProxyAgent`.
+- Pinned chats keep their pin after the first QR sync, and `chats.update` carries a 1:1 chat's disappearing timer.
+- Incoming messages fill in `key.remoteJidUsername` and `key.participantUsername` when the sender has a username.
+- A group member who changes number reaches `group-participants.update` with the `modify` action; `messageStubParameters` are JSON.
+- Pairing code accepts custom browser names.
 
 ## 1.4.2 additions
 
@@ -2290,3 +2327,44 @@ await sock.newsletterUpdateAdminProfileSetting(newsletterJid, true)
 ```
 
 Structured `interactive`, `replyButtons`, `template` and `list` content go straight into `sendMessage`. See CHANGELOG 1.4.2.
+
+---
+
+## 🙏 Apology to the elaina-baileys developer
+
+> **To Rexx Hayanasi and everyone who worked on [elaina-baileys](https://github.com/rexxzyid/elaina-baileys) (`@rexxhayanasidev/elaina-baileys`):**
+
+I am sorry. I am sorry from the bottom of my heart for my negligence.
+
+Elyrine Baileys uses a lot of your work: MessageBuilder (Button / ButtonV2 / Carousel / AIRich / Toolkit), VoIP + WASM, the auth stores, the TTL cache, modern messages, voice recognition, the native-flow checks, the AnchorGuard hook and the standalone helpers. I used it, and I did not give you the credit you deserved: the link to your original repository and the name of your package were missing. That was my mistake. It was not your job to remind me, and I should have done it from the start.
+
+I wrote in [NOTICE.md](NOTICE.md) that nobody should remove credit from the people who built the work first. In this case I was the one who fell short of those words. That makes it worse, not better.
+
+What I did about it:
+- Added the original repository and the npm package name to the README and to [NOTICE.md](NOTICE.md).
+- Added your name and package to `contributors` in `package.json`, so it also shows up on npm.
+- Kept the notices that come with your code (the MessageBuilder watermark and the VoIP credits).
+- Removed the feature that did not work, instead of leaving a broken feature under a name that includes yours.
+
+The same goes for the base this project stands on. Elyrine Baileys is built on **[itsliaaa/baileys](https://github.com/itsliaaa/baileys)** by [Lia Wynn](https://github.com/itsliaaa) (`@itsliaaa/baileys`), which is itself a fork of the original **[WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)**. Their credit stays right here with the rest.
+
+What I promise: before I merge any code from another project, I will check its license and its credit requirements first, and put the credit in the same release, not later. This will stay a lesson I remember.
+
+Thank you for your work, and for your patience.
+
+— **Lynx Decode (Arman Maulana)**, Elyrine Baileys
+
+### 🇮🇩 Permintaan maaf (Bahasa Indonesia)
+
+Kepada Rexx Hayanasi dan semua yang mengerjakan elaina-baileys: saya minta maaf sebesar-besarnya atas kelalaian saya.
+
+Elyrine Baileys memakai banyak karya kalian, tetapi credit yang pantas kalian terima, yaitu tautan repo asli dan nama package, belum saya cantumkan. Itu kesalahan saya, dan seharusnya saya lakukan dari awal tanpa menunggu diingatkan. Padahal di NOTICE.md saya sendiri menulis agar credit tidak dihilangkan, jadi saya yang tidak menepati kata-kata itu.
+
+Hal yang sama berlaku untuk dasar proyek ini: Elyrine Baileys dibangun di atas **[itsliaaa/baileys](https://github.com/itsliaaa/baileys)** karya [Lia Wynn](https://github.com/itsliaaa) (`@itsliaaa/baileys`), yang sendiri adalah fork dari **[WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)** (Baileys asli). Credit mereka juga tetap ada di sini.
+
+Sekarang credit sudah dilengkapi di README, NOTICE.md dan `package.json`. Ke depannya, sebelum menggabungkan kode dari proyek lain, saya akan cek lisensi dan kewajiban credit-nya lebih dulu dan mencantumkannya di rilis yang sama. Ini akan jadi pelajaran yang saya ingat untuk kedepannya dan untuk memperbaiki diri 🙏☺.
+
+Terima kasih atas karya dan kesabarannya.
+
+— **Lynx Decode (Arman Maulana)**
+

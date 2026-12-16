@@ -1,6 +1,6 @@
 {
    "name": "elyrine-baileys",
-   "version": "1.5.0",
+   "version": "1.6.1",
    "description": "Elyrine Baileys: a Baileys v7 fork custom-built for the Elyrine bot. Adaptive-ratio link preview (chat, group, status, channel), interactive/native-flow builders, albums, VoIP, extra auth stores and more.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
@@ -157,8 +157,8 @@
          "url": "https://github.com/itsliaaa"
       },
       {
-         "name": "Rexx Hayanasi (Elaina Baileys)",
-         "url": "https://github.com/rexxhayanasi"
+         "name": "Rexx Hayanasi (Elaina Baileys, @rexxhayanasidev/elaina-baileys)",
+         "url": "https://github.com/rexxzyid/elaina-baileys"
       },
       {
          "name": "Nixel (NIXCODE MessageBuilder)"
