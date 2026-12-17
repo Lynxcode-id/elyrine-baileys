@@ -2265,7 +2265,15 @@ This fork includes additional enhancements and modifications by [Lia Wynn](https
 > Do not remove attribution, contributor credits or the MessageBuilder watermark. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
 
 ## 📄 License
+
 MIT – see [LICENSE](LICENSE).
+
+Elyrine Baileys is built on the work of other open-source authors. Their copyright notices are kept in [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md):
+
+- **WhiskeySockets/Baileys** – Rajeh Taher and contributors ([repo](https://github.com/WhiskeySockets/Baileys))
+- **itsliaaa/baileys** – Lia Wynn ([repo](https://github.com/itsliaaa/baileys))
+- **elaina-baileys** – Rexx Hayanasi / rexxhayanasi ([repo](https://github.com/rexxzyid/elaina-baileys), package [`@rexxhayanasidev/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys))
+- **Elyrine Baileys** – Lynx Decode (Arman Maulana) / Elyra Labs
 
 ## 1.5.0 – 1.6.0 additions (Baileys 7.2.2 and 7.2.3)
 
@@ -2362,7 +2370,7 @@ Elyrine Baileys memakai banyak karya kalian, tetapi credit yang pantas kalian te
 
 Hal yang sama berlaku untuk dasar proyek ini: Elyrine Baileys dibangun di atas **[itsliaaa/baileys](https://github.com/itsliaaa/baileys)** karya [Lia Wynn](https://github.com/itsliaaa) (`@itsliaaa/baileys`), yang sendiri adalah fork dari **[WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)** (Baileys asli). Credit mereka juga tetap ada di sini.
 
-Sekarang credit sudah dilengkapi di README, NOTICE.md dan `package.json`. Ke depannya, sebelum menggabungkan kode dari proyek lain, saya akan cek lisensi dan kewajiban credit-nya lebih dulu dan mencantumkannya di rilis yang sama. Ini akan jadi pelajaran yang saya ingat untuk kedepannya dan untuk memperbaiki diri 🙏☺.
+Sekarang credit sudah dilengkapi di README, NOTICE.md dan `package.json`. Ke depannya, sebelum menggabungkan kode dari proyek lain, saya akan cek lisensi dan kewajiban credit-nya lebih dulu dan mencantumkannya di rilis yang sama. Ini akan jadi pelajaran yang saya ingat.
 
 Terima kasih atas karya dan kesabarannya.
 
