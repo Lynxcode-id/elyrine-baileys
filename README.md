@@ -1,4 +1,4 @@
-# 🍃 elyrine-baileys
+# 🌸 elyrine-baileys
 
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.6.1-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.8.0-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.6.1 |
+| **Version** | 1.8.0 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -32,6 +32,8 @@
 - [Merged modules](#-merged-modules)
 - [Core documentation](#-core-documentation-from-itsliaaabaileys)
 - [1.5.0 – 1.6.0 additions](#150--160-additions-baileys-722-and-723)
+- [1.7.0 additions](#170-additions-baileys-724)
+- [1.8.0 additions](#180-additions-baileys-730)
 - [Credits](#-credits)
 - [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
@@ -2318,6 +2320,103 @@ A reply in a channel quotes the post, and a new channel post with a link is sent
 - Incoming messages fill in `key.remoteJidUsername` and `key.participantUsername` when the sender has a username.
 - A group member who changes number reaches `group-participants.update` with the `modify` action; `messageStubParameters` are JSON.
 - Pairing code accepts custom browser names.
+
+## 1.7.0 additions (Baileys 7.2.4)
+
+### Scheduled messages
+```js
+// a text, one image or one video, to a 1:1 chat or a group, at a future time (Date or unix seconds)
+const sent = await sock.sendMessage(jid, { text: 'see you tomorrow' }, { scheduledTimestamp: new Date('2026-12-25T08:00:00+08:00') })
+// cancel it before it is posted (only messages scheduled from this socket can be cancelled)
+await sock.unscheduleMessage(jid, sent.key)
+```
+The message is encrypted with a reveal key that WhatsApp holds until the time arrives. Incoming scheduled messages are revealed and posted to `messages.upsert` at their scheduled time, and `messages.update` carries the cancel. A chat that already has the maximum number of scheduled messages answers with an `HttpError` (status 419). The older `Utils/scheduled-message.js` helpers are kept as they were.
+
+### Native sticker packs
+```js
+await sock.sendMessage(jid, {
+    stickerPack: {
+        name: 'My pack',
+        publisher: 'Elyrine',
+        cover: fs.readFileSync('./cover.png'),
+        stickers: [{ data: fs.readFileSync('./1.webp'), emojis: ['😀'] }]
+    }
+})
+```
+Up to 60 stickers; WebP stickers are kept byte for byte, other formats and the pack preview need `sharp`. Not for channels. `downloadMediaMessage` and `updateMediaMessage` understand sticker packs. The Lia-style `cover` / `stickers` keys keep working.
+
+### Usernames
+```js
+await sock.getUsername()                          // { username, state: 'ACTIVE' | 'RESERVED' | null, key }
+await sock.checkUsernameAvailability('my_name')   // { available, suggestions }
+await sock.setUsername('my_name')
+await sock.removeUsername()
+await sock.setUsernameKey('1234')                 // and sock.removeUsernameKey()
+await sock.fetchUsernames(jid)                    // other users' usernames
+```
+Usernames learned from groups, receipts and the blocklist reach you as `contacts.update`; `creds.me.username` follows your own username, including changes made on your phone.
+
+### Blocklist, labels, events
+- `sock.fetchBlocklist()` also emits `blocklist.set` with the full list (`{ blocklist: jid[] }`).
+- `LabelColor` and `LabelAssociationType` are exported from the package root.
+- `getAggregateResponsesInEventMessage` reads event responses correctly (live updates and history sync).
+
+### Buttons
+- `replyButtons`, `interactive` and `list` are now sent with the plain `<biz>` node WhatsApp expects (`native_flow name="mixed"` for interactive and reply buttons, `list type="single_select" v="2"`), and a retry resend carries the same node. This is the fix for buttons that only worked on some attempts.
+- `replyButtons` go out as an interactive message with native flow quick replies; taps come back through `getInteractiveResponse`.
+- Pass `{ hostedBiz: true }` as a send option to keep the previous hosted `<biz>` node for one message.
+- The Lia keys (`buttons`, `interactiveButtons`, `secureMetaServiceLabel`) are unchanged.
+
+## 1.8.0 additions (Baileys 7.3.0)
+
+### Buttons
+- Structured buttons are sent with `native_flow v="9" name="mixed"` and lists with `list type="product_list" v="2"`, the shape WhatsApp Web uses now. Reply buttons and lists render again.
+- Each device gets the message variant it can show: the phone and linked devices are patched separately, also on a retry resend.
+- Copy-button offer card: an `interactive` message whose only button is `cta_copy` is shown as a limited-time-offer card.
+```js
+await sock.sendMessage(jid, { interactive: { body: 'Promo', nativeFlow: {
+    buttons: [{ name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Copy code', copy_code: 'PROMO10' }) }],
+    copyButtonFormat: 'auto' // 'auto' | 'offer' | 'wrapped' | 'interactive'
+} } })
+```
+- `{ hostedBiz: true }` still keeps the old hosted node. The Lia keys are unchanged.
+
+### Polls and events
+```js
+// vote in a poll (option names or 32 byte hashes; [] removes the vote)
+await sock.sendMessage(jid, { pollVote: { key: pollMsg.key, selectedOptions: ['A'] } })
+// answer an event: 'going' | 'notGoing' | 'maybe'
+await sock.sendMessage(jid, { eventResponse: { key: eventMsg.key, response: 'going', extraGuestCount: 1 } })
+// event with a reminder
+await sock.sendMessage(jid, { event: { name: 'Meetup', startDate, reminderOffsetSec: 3600 } })
+```
+The secret of the original message comes from `getMessage`, or pass `messageSecret` (32 bytes) in `pollVote` / `eventResponse`. Poll vote hashes are computed correctly now. Adding poll options is not ported.
+
+### Keep in chat, location request
+```js
+await sock.sendMessage(jid, { keep: message.key })     // keep a disappearing message
+await sock.sendMessage(jid, { unkeep: message.key })   // undo it
+await sock.sendMessage(jid, { requestLocation: true })
+```
+
+### Group moderation
+```js
+await sock.groupAllowAdminReports(groupJid, true)       // let members report messages to admins
+await sock.groupReportMessageToAdmins(groupJid, messageId)
+await sock.groupFetchAdminReports(groupJid)
+```
+`groupMetadata` carries `allowAdminReports` and `suspended`.
+
+### Reliability and speed
+- App-state sync keys whose ids collide keep every version, so a mutation is verified against the right one (#3227). Removed mutations are skipped, label updates carry type / active / order fields.
+- A retry receipt resends only to the device that asked (a primary phone too) and forgets only that device's group sender key (`sock.forgetGroupSenderKey`) (#3237).
+- Device lists are cached per `user@server`; sending to many devices yields to the event loop (`mapYielding`) (#2957).
+- Group member-tag changes go through one helper; WhatsApp Web version updated to `2.3000.1060042243`.
+
+### Not ported
+`addPollOption`, the LID prekey-fetch skip (#3221), progressive video playback while downloading (#3200), audio mimetype detection, the Bun test setup and proxy helpers (#3193 etc.; `use-sqlite-auth-state` already supports `bun:sqlite`), Android voip 0.1.3, the status-handshake changes in libsignal, and the docs PRs.
+
+> Do not install `gifted-btns` next to Baileys: it patches the same message nodes.
 
 ## 1.4.2 additions
 

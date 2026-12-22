@@ -116,6 +116,9 @@ export function makeGroupsSocket(config: any): {
         ephemeralDuration: number | undefined;
     }>;
     groupToggleEphemeral: (jid: any, ephemeralExpiration: any) => Promise<void>;
+    groupAllowAdminReports: (jid: string, allow: boolean) => Promise<void>;
+    groupFetchAdminReports: (jid: string) => Promise<any[]>;
+    groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupSettingUpdate: (jid: any, setting: any) => Promise<void>;
     groupMemberAddMode: (jid: any, mode: any) => Promise<void>;
     groupJoinApprovalMode: (jid: any, mode: any) => Promise<void>;
@@ -259,6 +262,15 @@ export function makeGroupsSocket(config: any): {
     getUsernames: (...jids: (string | string[])[]) => Promise<{ jid: string; username: string }[]>;
     getLIDForUsername: (username: string) => Promise<string | null>;
     getUsernameForLID: (lid: string) => Promise<string | null>;
+    /** your own username, its state and username key (`null` when you have none) */
+    getUsername: () => Promise<{ username: string | null; state: 'ACTIVE' | 'RESERVED' | null; key: string | null }>;
+    setUsername: (username: string) => Promise<any>;
+    removeUsername: () => Promise<any>;
+    checkUsernameAvailability: (username: string) => Promise<{ available: boolean; suggestions: string[] }>;
+    setUsernameKey: (key: string | number) => Promise<any>;
+    removeUsernameKey: () => Promise<any>;
+    resolveUsername: (username: string, key?: string | number) => Promise<any>;
+    fetchUsernames: (...jids: string[]) => Promise<{ id: string; username: string | null }[]>;
     cancelPairingCode: () => boolean;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;

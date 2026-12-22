@@ -10,4 +10,6 @@ export * from "./Product.js";
 export * from "./Call.js";
 export * from "./Signal.js";
 export * from "./Mex.js";
+export * from "./Label.js";
+export * from "./LabelAssociation.js";
 export const DisconnectReason: any;

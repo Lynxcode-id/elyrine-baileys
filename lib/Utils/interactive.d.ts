@@ -127,3 +127,9 @@ export declare const buildNativeFlowResponse: (options: NativeFlowResponseConten
 export declare const getNativeFlowName: (content: unknown) => string | undefined;
 export declare const getBizNodeForMessage: (message: unknown) => { tag: string; attrs: Record<string, string>; content?: unknown[] } | undefined;
 export declare const getInteractiveResponse: (message: unknown) => InteractiveResponse | undefined;
+
+export declare const replyButtonsToInteractive: (options: ReplyButtonsContent) => InteractiveContent;
+/** Baileys 7.3.0: builds `interactive` content (`{ interactiveMessage }`, or a wrapped message for copy buttons) */
+export declare const buildInteractiveContent: (options: any, prepareMedia: (media: any) => Promise<any>, logger?: any) => Promise<any>;
+/** Adapts an interactive message to one recipient device (offer card on phones, copy button on linked devices) */
+export declare const patchInteractiveMessageForDevice: (message: any, recipientJid: string) => any;
