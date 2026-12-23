@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.8.0-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.9.0-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.8.0 |
+| **Version** | 1.9.0 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -34,6 +34,8 @@
 - [1.5.0 – 1.6.0 additions](#150--160-additions-baileys-722-and-723)
 - [1.7.0 additions](#170-additions-baileys-724)
 - [1.8.0 additions](#180-additions-baileys-730)
+- [1.8.1 additions](#181-additions-rest-of-baileys-730)
+- [1.9.0 additions](#190-additions-baileys-voip-engine)
 - [Credits](#-credits)
 - [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
@@ -2390,7 +2392,7 @@ await sock.sendMessage(jid, { eventResponse: { key: eventMsg.key, response: 'goi
 // event with a reminder
 await sock.sendMessage(jid, { event: { name: 'Meetup', startDate, reminderOffsetSec: 3600 } })
 ```
-The secret of the original message comes from `getMessage`, or pass `messageSecret` (32 bytes) in `pollVote` / `eventResponse`. Poll vote hashes are computed correctly now. Adding poll options is not ported.
+The secret of the original message comes from `getMessage`, or pass `messageSecret` (32 bytes) in `pollVote` / `eventResponse`. Poll vote hashes are computed correctly now. Adding poll options came in 1.8.1.
 
 ### Keep in chat, location request
 ```js
@@ -2413,10 +2415,69 @@ await sock.groupFetchAdminReports(groupJid)
 - Device lists are cached per `user@server`; sending to many devices yields to the event loop (`mapYielding`) (#2957).
 - Group member-tag changes go through one helper; WhatsApp Web version updated to `2.3000.1060042243`.
 
-### Not ported
-`addPollOption`, the LID prekey-fetch skip (#3221), progressive video playback while downloading (#3200), audio mimetype detection, the Bun test setup and proxy helpers (#3193 etc.; `use-sqlite-auth-state` already supports `bun:sqlite`), Android voip 0.1.3, the status-handshake changes in libsignal, and the docs PRs.
+### Not ported in 1.8.0
+Moved to 1.8.1 below, except the voip update, the status-handshake changes in libsignal and the docs PRs.
 
 > Do not install `gifted-btns` next to Baileys: it patches the same message nodes.
+
+## 1.8.1 additions (rest of Baileys 7.3.0)
+
+### Add a poll option (groups)
+```js
+await sock.sendMessage(groupJid, { addPollOption: { key: pollMsg.key, optionName: 'Option C' } })
+```
+Groups only, name up to 255 characters, the secret comes from `getMessage` or `messageSecret`. The stanza carries the poll add-option `<meta>`, also on a retry. Receiving add-options is not part of Baileys 7.3.0 either.
+
+### Media
+- Video and audio uploads carry a `streamingSidecar`, so WhatsApp can play a video while it is still downloading (#3200). A sidecar passed by the caller is ignored, it only fits the encryption it was made with.
+- Audio without a mimetype is typed from the file headers (Ogg, MP4/M4A, MP3, AAC, WAV, AMR, FLAC) before the usual detection runs. Fragmented MP4 videos get their duration from the video track.
+- Temp files holding the unencrypted original are created with mode 0600, and a write error stops the encryption instead of hanging.
+- `getAudioMimetype(filePath)` is exported from `Utils/messages-media`.
+
+### Proxy and Bun
+- Uploads and downloads accept an undici dispatcher (for example a `ProxyAgent`) as `fetchAgent` or `options.agent`; a Node agent goes through `node:https`, and Bun uses `node:https` too (it streams a request body without a Content-Length otherwise). `fetchLatestBaileysVersion` takes `agent` as well.
+- `useSqliteAuthState(path, db, { driver })` can force `'bun:sqlite'`, `'node:sqlite'` or `'better-sqlite3'`. Without it Elyrine picks `bun:sqlite` on Bun, else `node:sqlite`, else `better-sqlite3`.
+- Business cover photo uploads send the `media_id` the server asks for.
+
+### Still not ported
+The Android voip update (`baileys-voip` 0.1.3 is a separate package that Elyrine does not use; Elyrine keeps its own `lib/Voip`), the Bun test setup (Baileys' own CI), the libsignal status-handshake changes and the docs PRs.
+
+## 1.9.0 additions (baileys-voip engine)
+
+A second calling engine next to the old `lib/Voip` (which stays as it is): `baileys-voip` 0.1.1, WhiskeySockets' WebAssembly stack (whatsapp-rust), wired to Elyrine's socket. It talks to the WhatsApp relay through `node-datachannel`, where the old engine uses `@roamhq/wrtc`. Try it when the old engine sits on "connecting".
+
+```sh
+npm i node-datachannel   # FFmpeg must be on PATH to play anything but raw PCM
+```
+```js
+import makeWASocket from 'elyrine-baileys'
+import { createCallManager, createAudioPlayer, createAudioResource, entersState, CallStatus } from 'elyrine-baileys/lib/Voip/baileys.js'
+
+const sock = makeWASocket({ auth })
+const calls = createCallManager(sock)
+const player = createAudioPlayer()
+
+// place a call and play a file
+const call = await calls.place('6281234567890@s.whatsapp.net')
+await entersState(call, CallStatus.Active, 45_000)
+call.subscribe(player)
+player.play(createAudioResource('./song.mp3'))
+call.on('stateChange', (from, to) => console.log(from.status, '->', to.status))
+
+// answer calls
+calls.on('incoming', async offer => {
+    try {
+        const c = await offer.accept()
+        await entersState(c, CallStatus.Active, 30_000)
+        c.subscribe(player)
+    } catch (e) { console.error(e) }
+})
+```
+Video, group calls and call links are in `lib/Voip/baileys-voip/README.md`. Wait until the socket is `open` before `place()`.
+
+- Tested here against Elyrine's socket in a sandbox: the package loads, the WASM starts, and `place()` sends a call `offer` stanza. The relay link and the audio were **not** tested against real WhatsApp.
+- It is 0.1.1. `baileys-voip` 0.1.3 adds a UDP dialer for sessions that log in as Android; this copy does not have it. Browser / macOS / Ubuntu logins are fine.
+- Only `lib/Voip/baileys-voip/dist/baileys-shim.js` is Elyrine's work (it maps the package onto Elyrine's internals: tc tokens, binary codec, jid helpers). Credit and licence are in `NOTICE.md`.
 
 ## 1.4.2 additions
 

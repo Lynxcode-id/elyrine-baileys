@@ -59,3 +59,7 @@ Several modules in Elyrine Baileys come from **elaina-baileys** by Rexx Hayanasi
 - Used from elaina-baileys 1.4.9 and 1.5.0: MessageBuilder (Button / ButtonV2 / Carousel / AIRich / Toolkit), VoIP + WASM, auth stores (Postgres / MySQL / MongoDB / Redis / NekoDB), TTL cache, modern messages, voice recognition, native-flow checks, AnchorGuard hook and standalone helpers.
 
 Elaina Baileys' own notices are preserved: its upstream copyright and permission notice (`LICENSE`), the MessageBuilder watermark in `lib/MessageBuilder/index.js`, and the credit for the VoIP tree derived from `baileys-voip` by WhiskeySockets (MIT) and `baileys-caller` by ShellTear. Please do not remove this section.
+
+## baileys-voip (1.9.0)
+
+`lib/Voip/baileys-voip/` is `baileys-voip` 0.1.1 by WhiskeySockets (MIT, https://github.com/WhiskeySockets/Baileys/tree/master/packages/voip, calling stack from oxidezap/whatsapp-rust), taken from the copy in elaina-baileys by Rexx Hayanasi. Only `dist/baileys-shim.js` is Elyrine's: it connects the package to Elyrine's own socket internals. Its README and DESIGN.md are kept as they came.

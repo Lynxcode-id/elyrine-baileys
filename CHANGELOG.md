@@ -1,6 +1,27 @@
 # Changelog
 
+## 1.9.0 - 2026-12-23
+
+- Engine voip kedua: `baileys-voip` 0.1.1 (WhiskeySockets, MIT) dari salinan elaina-baileys, dipasang di `lib/Voip/baileys-voip/` dan dihubungkan ke socket Elyrine lewat `dist/baileys-shim.js` (tc token, codec biner, helper jid). Impor lewat `elyrine-baileys/lib/Voip/baileys.js`. Voip lama di `lib/Voip` tidak diubah.
+- Alasannya: engine lama (relay lewat `@roamhq/wrtc`) macet di "menghubungkan" dan berakhir panggilan tak terjawab. Engine baru memakai `node-datachannel` (peer dependency opsional baru).
+- Diuji di sandbox: modul termuat, WASM jalan, `place()` mengirim stanza `offer`. Link relay dan audio belum diuji ke WhatsApp asli. Versi 0.1.1, belum ada UDP dialer Android milik 0.1.3.
+- `NOTICE.md` mencantumkan kredit baileys-voip.
+
+## 1.8.1 - 2026-12-23
+
+Sisa fitur Baileys 7.3.0 yang tadinya belum dipindah (diuji di sandbox, belum dites ke WhatsApp asli).
+
+- `addPollOption` untuk grup: tambah opsi ke poll yang sudah ada lewat `sendMessage`, terenkripsi dengan secret poll, stanza membawa `<meta polltype="add_option">` termasuk saat retry. File baru `Utils/proto-wire`.
+- Video dan audio dikirim dengan `streamingSidecar` sehingga video bisa diputar saat masih diunduh (#3200). Sidecar dari pemanggil dibuang.
+- Mimetype audio dibaca dari header file (Ogg, MP4/M4A, MP3, AAC, WAV, AMR, FLAC) sebelum deteksi lama; durasi video MP4 fragmented dibaca dari track video; `audio-duration` diganti versi 7.3.0; `getAudioMimetype` diekspor.
+- Transport media: dukungan undici dispatcher (ProxyAgent) untuk upload dan download, Bun memakai `node:https`, header tidak ikut ke host lain saat redirect, file tmp original dibuat mode 0600, error tulis file menghentikan enkripsi; `fetchLatestBaileysVersion` menerima `agent`; upload cover bisnis mengirim `media_id`.
+- `useSqliteAuthState(path, db, { driver })` bisa memaksa `bun:sqlite`, `node:sqlite`, atau `better-sqlite3`.
+- Skip fetch prekey chat LID (#3221) ternyata sudah ikut di 1.8.0 lewat perubahan `getUSyncDevices`; catatan "tidak dipindah" di 1.8.0 keliru soal ini.
+- Tetap tidak dipindah: voip Android (`baileys-voip` 0.1.3 adalah package terpisah yang tidak dipakai Elyrine, voip Elyrine tetap `lib/Voip`), infrastruktur test Bun (CI Baileys), perubahan status-handshake libsignal, PR dokumentasi, `link-preview` (Elyrine memakai preview bawaan Addon).
+
 ## 1.8.0 - 2026-12-23
+
+Port Baileys 7.3.0 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
 
 - Tombol: node `<biz>` kini `native_flow v="9" name="mixed"` dan list selalu `product_list v="2"`; pesan interactive di-patch per device (HP dan linked device) termasuk saat retry; kartu offer untuk tombol `cta_copy` tunggal dengan opsi `copyButtonFormat` (#3199, #3241, #3254).
 - Poll dan event: `pollVote`, `eventResponse` lewat `sendMessage` (secret dari `getMessage` atau `messageSecret`), `event.reminderOffsetSec`, hash vote poll base64 diperbaiki, `keep` / `unkeep` cukup dengan key, `requestLocation` (#3175, #3182, #3253).
@@ -11,6 +32,8 @@
 - Peringatan dari rilis asli: jangan install `gifted-btns` bersama Baileys.
 
 ## 1.7.0 - 2026-12-19
+
+Port Baileys 7.2.4 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
 
 - Scheduled messages: opsi kirim `scheduledTimestamp`, `sock.unscheduleMessage(jid, key)`, pesan terjadwal masuk dibuka dan diposting saat waktunya, batas 419 jadi `HttpError` yang jelas (#3163, #3165). Helper lama `Utils/scheduled-message.js` tidak diubah.
 - Sticker pack native: konten `stickerPack`, `downloadMediaMessage` dan `updateMediaMessage` mendukung `stickerPackMessage` (#3180). Key Lia `cover`/`stickers` tetap jalan.
@@ -32,6 +55,8 @@ Atribusi dan penghapusan fitur yang tidak berfungsi.
 
 ## 1.6.0 - 2026-12-16
 
+Port Baileys 7.2.3 (belum dites ke WhatsApp asli).
+
 - Reaksi channel dikirim sebagai `<reaction>` dengan `server_id` dan menunggu ack; `newsletterReactMessage` melempar error kalau ditolak (#3141).
 - Balasan di channel mengutip post; kutipan dari chat lain dibuang; link di post baru dikirim sebagai link post (#3144).
 - Reaksi ke status kontak sampai ke pemilik status dan device sendiri (#3150).
@@ -49,6 +74,8 @@ Atribusi dan penghapusan fitur yang tidak berfungsi.
 - Belum dipindah: tipe `newsletterMetadata` baru (#3147), wrapper `sock.downloadMediaMessage` dengan agent per panggilan.
 
 ## 1.5.0 - 2026-12-15
+
+Port Baileys 7.2.2 (belum dites ke WhatsApp asli).
 
 - Sticker dengan suara: `sendMessage(jid, { sticker, sound })` (Ogg Opus / MP4-M4A, maks 1MB & 30 detik).
 - Kirim ke kontak tetap jalan walau device sendiri tidak bisa dienkripsi (#3101).
@@ -74,6 +101,8 @@ Completes the WAProto sync with elaina-baileys 1.5.0. Everything is additive; no
 
 ## 1.4.2 - 2026-12-14
 
+Ports the rest of elaina-baileys 1.5.0 plus the built-in View Once.
+
 - feat(view-once): socket option `viewOnce: { placeholderResend, spoofAndroid }` (both default `false`). `readViewOnce(conn, quoted, { store })` reads a view-once message, through the in-memory store (`loadMessageById`, two-way PDO aliases) or from the quoted message directly. `spoofAndroid` logs in as Android (no `webInfo`).
 - behavior change: an unavailable `view_once` placeholder is now acked without a PDO resend unless `viewOnce.placeholderResend` is `true`.
 - feat(audio-sticker): `buildAudioStickerMessage`, `prepareAudioStickerMessage`, `sock.sendStAudioMessage(jid, content, options)` (sticker, image or video in; ffmpeg for video).
@@ -88,6 +117,8 @@ Completes the WAProto sync with elaina-baileys 1.5.0. Everything is additive; no
 - everything was checked offline only (syntax, stubs, proto round trips); none of it was run against WhatsApp.
 
 ## 1.4.0 - 2026-12-13
+
+Ports the browser and media variant updates of elaina-baileys 1.5.0.
 
 - fix(browser): the Android path works again. `Browsers.android(browser, version?)` is now `['Android', browser, version]` (it was `[browser, 'Android', '']`), and the Android check (`isAndroidBrowser`) looks at the OS and the browser name, so both shapes are detected. Login payload `Platform.ANDROID` without `webInfo`, and the companion `platformType` `ANDROID_PHONE`, follow from it.
 - feat(browser): `Browsers.appropriate(name)` returns the tuple for the host OS (`Mac OS`, `Windows`, `Android` on Termux, `Ubuntu`) with the real OS release. Names and versions are validated by regex, with a stepped fallback (OS default version, then `['Ubuntu', 'Chrome', '22.04.4']`), so a bad value never throws while the socket starts. Every `Browsers.*` helper takes an optional version.
@@ -108,6 +139,8 @@ Ports three modules from Elyra Labs baileys.
 - the humanizer and the anti-delete store were exercised with stubs; the new USync protocols were only syntax-checked and never sent to WhatsApp.
 
 ## 1.3.4 - 2026-12-12
+
+Ports the fixes of Baileys 7.2.1 that apply to elyrine.
 
 - fix(catalog): `getCatalog()` and `getCollections()` use the MEX queries WhatsApp Web uses (no more 408 timeouts) and address the owner by LID when known. Return types unchanged. `productCreate/Update/Delete` are untouched.
 - fix(retry): the resend budget is charged once per accepted id (`maxMsgRetryCount` now allows what it says); every id of a batched retry receipt is checked on its own.

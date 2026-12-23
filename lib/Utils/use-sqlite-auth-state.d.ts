@@ -1,4 +1,4 @@
-export function useSqliteAuthState(dbPath: any, ownedDatabase: any): Promise<{
+export function useSqliteAuthState(dbPath: any, ownedDatabase?: any, options?: { driver?: 'better-sqlite3' | 'node:sqlite' | 'bun:sqlite' }): Promise<{
     state: {
         creds: any;
         keys: {
