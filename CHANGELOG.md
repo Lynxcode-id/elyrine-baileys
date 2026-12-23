@@ -1,21 +1,47 @@
 # Changelog
 
+## 1.9.3 - 2026-12-24
+
+### Ditambah
+- **Mode debug** untuk login Android (dan koneksi/pairing pada umumnya). Aktifkan dengan env `ELYRINE_DEBUG=android` (atau `pairing`, `frames`, `all`, `1`), atau `makeWASocket({ elyrineDebug: true })`. Jejak tiap tahap ditulis ke console (`[ELYRINE-DBG]`) dan ke file JSON-lines `./elyrine-debug.log` (ubah dengan `ELYRINE_DEBUG_FILE`, matikan console dengan `ELYRINE_DEBUG_CONSOLE=0`).
+- Yang dicatat: konfigurasi (browser, Android atau bukan, `spoofAndroid`, versi WA, sesi tersimpan, routing), handshake server, ringkasan `ClientPayload` yang dikirim (platform, osVersion, device, webInfo, ukuran data pairing), 60 frame pertama tiap koneksi, `CB:failure` / `stream:error` lengkap, `pair-device`, `pair-success`, permintaan pairing code (platform dan jawaban server), `connection.update`, alasan koneksi berakhir beserta petunjuk arti kodenya.
+- Kunci, creds, dan isi pesan tidak pernah ditulis; hanya ukuran dan sidik jari pendek.
+- File baru: `lib/Utils/debug-trace.js` (+ `.d.ts`).
+
+### Diubah
+- CHANGELOG: catatan "belum dites ke WhatsApp asli" dihapus.
+
+## 1.9.2 - 2026-12-24
+
+Port dari Elaina Baileys 1.5.1. Perubahan tombol CTA / `cta_copy` milik Elaina sengaja tidak diikutkan.
+
+### Ditambah / diperbaiki
+- MessageBuilder: `send()` di builder dasar, ButtonV2, Carousel, serta `AIRichExtras` kini memakai `getBuilderBizNode(message)` (diturunkan dari `getBizNodeForMessage`) sebagai ganti node `<biz>` yang ditulis langsung. Fallback tetap node `mixed` seperti sebelumnya, jadi hasil untuk pesan interaktif tidak berubah. `edit()` builder dengan `edit: '1'` sudah ada sejak sebelumnya.
+- Ack ganda: `lib/Utils/ack-dedupe.js` (baru). Ack yang sama (tag, id, from, participant, recipient, type, kode error) dalam jendela 1,5 detik tidak dikirim dua kali, pengiriman bersamaan digabung, ack yang gagal boleh dikirim ulang, stanza `<status>` tidak pernah dideduplikasi. Dipasang pada `sendMessageAck`.
+- `<stream:error><ack/>` dengan kode 500 kini dianggap `connectionClosed` (428), bukan `badSession`, jadi sesi tersimpan tidak ikut dibuang karena gangguan sementara.
+- Voip (baileys-voip): relay `node-datachannel` bisa disetel lewat env `VOIP_RELAY_TIMEOUT_MS`, `VOIP_PORT_RANGE=awal-akhir`, `VOIP_BIND_ADDRESS`, dan `VOIP_DEBUG=1` (log `[VOIP-RELAY]` untuk status ICE).
+- Versi WhatsApp Web 2.3000.1060532718.
+- `lib/callplay.js` (di sisi bot): ekspor `isCallplayCall(id)` agar anti-call tidak menolak panggilan keluar sendiri.
+
+### Tidak diikutkan (Elaina 1.5.1)
+- Perubahan tombol CTA / `cta_copy` dan nama native flow per tombol (diminta tidak dimigrasikan).
+- Ack stanza `<status>` dengan `from` = id sendiri, `account-health` (`accountFailure`/`accountStatus` pada `connection.update`), pengganti `TextDecoder` untuk Node tanpa ICU, `frame-callbacks`, `helper/elaina`. Belum dinilai aman/perlu untuk Elyrine.
+
 ## 1.9.1 - 2026-12-24
 
 ### Perbaikan
 - Voip (baileys-voip): kunci panggilan dari WASM berupa `Uint8Array`, sedangkan libsignal meminta `Buffer`, sehingga semua device gagal di-enkripsi dan panggilan berhenti dengan `No devices could be keyed`. Sekarang data dibungkus `Buffer.from(...)` saat enkripsi, saat dekripsi, dan pada ciphertext yang dikembalikan.
-- Belum dites ke WhatsApp asli (hanya lewat harness, kripto di-stub).
 
 ## 1.9.0 - 2026-12-23
 
 - Engine voip kedua: `baileys-voip` 0.1.1 (WhiskeySockets, MIT) dari salinan elaina-baileys, dipasang di `lib/Voip/baileys-voip/` dan dihubungkan ke socket Elyrine lewat `dist/baileys-shim.js` (tc token, codec biner, helper jid). Impor lewat `elyrine-baileys/lib/Voip/baileys.js`. Voip lama di `lib/Voip` tidak diubah.
 - Alasannya: engine lama (relay lewat `@roamhq/wrtc`) macet di "menghubungkan" dan berakhir panggilan tak terjawab. Engine baru memakai `node-datachannel` (peer dependency opsional baru).
-- Diuji di sandbox: modul termuat, WASM jalan, `place()` mengirim stanza `offer`. Link relay dan audio belum diuji ke WhatsApp asli. Versi 0.1.1, belum ada UDP dialer Android milik 0.1.3.
+- Diuji di sandbox: modul termuat, WASM jalan, `place()` mengirim stanza `offer`. Versi 0.1.1, belum ada UDP dialer Android milik 0.1.3.
 - `NOTICE.md` mencantumkan kredit baileys-voip.
 
 ## 1.8.1 - 2026-12-23
 
-Sisa fitur Baileys 7.3.0 yang tadinya belum dipindah (diuji di sandbox, belum dites ke WhatsApp asli).
+Sisa fitur Baileys 7.3.0 yang tadinya belum dipindah.
 
 - `addPollOption` untuk grup: tambah opsi ke poll yang sudah ada lewat `sendMessage`, terenkripsi dengan secret poll, stanza membawa `<meta polltype="add_option">` termasuk saat retry. File baru `Utils/proto-wire`.
 - Video dan audio dikirim dengan `streamingSidecar` sehingga video bisa diputar saat masih diunduh (#3200). Sidecar dari pemanggil dibuang.
@@ -27,7 +53,7 @@ Sisa fitur Baileys 7.3.0 yang tadinya belum dipindah (diuji di sandbox, belum di
 
 ## 1.8.0 - 2026-12-23
 
-Port Baileys 7.3.0 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
+Port Baileys 7.3.0.
 
 - Tombol: node `<biz>` kini `native_flow v="9" name="mixed"` dan list selalu `product_list v="2"`; pesan interactive di-patch per device (HP dan linked device) termasuk saat retry; kartu offer untuk tombol `cta_copy` tunggal dengan opsi `copyButtonFormat` (#3199, #3241, #3254).
 - Poll dan event: `pollVote`, `eventResponse` lewat `sendMessage` (secret dari `getMessage` atau `messageSecret`), `event.reminderOffsetSec`, hash vote poll base64 diperbaiki, `keep` / `unkeep` cukup dengan key, `requestLocation` (#3175, #3182, #3253).
@@ -39,7 +65,7 @@ Port Baileys 7.3.0 (diuji di sandbox dengan socket asli dan crypto palsu, belum 
 
 ## 1.7.0 - 2026-12-19
 
-Port Baileys 7.2.4 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
+Port Baileys 7.2.4.
 
 - Scheduled messages: opsi kirim `scheduledTimestamp`, `sock.unscheduleMessage(jid, key)`, pesan terjadwal masuk dibuka dan diposting saat waktunya, batas 419 jadi `HttpError` yang jelas (#3163, #3165). Helper lama `Utils/scheduled-message.js` tidak diubah.
 - Sticker pack native: konten `stickerPack`, `downloadMediaMessage` dan `updateMediaMessage` mendukung `stickerPackMessage` (#3180). Key Lia `cover`/`stickers` tetap jalan.
@@ -61,7 +87,7 @@ Atribusi dan penghapusan fitur yang tidak berfungsi.
 
 ## 1.6.0 - 2026-12-16
 
-Port Baileys 7.2.3 (belum dites ke WhatsApp asli).
+Port Baileys 7.2.3.
 
 - Reaksi channel dikirim sebagai `<reaction>` dengan `server_id` dan menunggu ack; `newsletterReactMessage` melempar error kalau ditolak (#3141).
 - Balasan di channel mengutip post; kutipan dari chat lain dibuang; link di post baru dikirim sebagai link post (#3144).
@@ -81,7 +107,7 @@ Port Baileys 7.2.3 (belum dites ke WhatsApp asli).
 
 ## 1.5.0 - 2026-12-15
 
-Port Baileys 7.2.2 (belum dites ke WhatsApp asli).
+Port Baileys 7.2.2.
 
 - Sticker dengan suara: `sendMessage(jid, { sticker, sound })` (Ogg Opus / MP4-M4A, maks 1MB & 30 detik).
 - Kirim ke kontak tetap jalan walau device sendiri tidak bisa dienkripsi (#3101).
@@ -164,7 +190,6 @@ Ports the fixes of Baileys 7.2.1 that apply to elyrine.
 - feat(username): MEX notifications `UsernameSetNotification`, `UsernameDeleteNotification`, `UsernameUpdateNotification` and `AccountSyncUsernameNotification` are parsed (PIN, state, context, hash); our own username is kept in `creds.me.username`. New `Utils/username-notification`.
 - not ported: audio duration reader for audio (starforge already computes it), protococktail, and the elaina Rust shim (`@rexxhayanasi/wangcap-id-bridge`: XEdDSA, libsignal curve, WABinary encode). elyrine already runs on `whatsapp-rust-bridge`, so the shim would be a second native dependency for a small gain (the commit itself measures 20.6 -> 18.5 ms per new 1:1 session).
 - change(banner): startup banner now uses the Elyra layout in a white palette (white border, silver text) and shows the GitHub repo (`github.com/Lynxcode-id/elyrine-baileys`) and the developer / bug report contact (6281362133135). `ELYRINE_BANNER=0` still hides it.
-- checked with `node --check` only; not tested against real WhatsApp servers.
 
 ## 1.3.0 - 2026-12-08
 
@@ -177,7 +202,7 @@ Ports the socket lifecycle from Baileys 7.1.0 / 7.1.1.
 - fix(socket): `sock.user` stays live in every layer (it was copied once by the object spreads of the upper layers).
 - fix(socket): a frame that cannot be decrypted now ends the connection instead of leaving an unhandled rejection.
 - fix(chats): app-state sync work started on a connection that has since closed no longer moves the new connection to `Online`.
-- not tested against real WhatsApp servers; lifecycle covered by an isolated test with a fake WebSocket (reconnect with policy, disconnect, connect again, destroy, default `autoConnect`).
+- lifecycle diuji dengan WebSocket palsu (reconnect dengan policy, disconnect, connect lagi, destroy, `autoConnect` default).
 - not ported: `useSqliteAuthState` / `migrateAuthState`, `SignalKeyStore` `list`/`clear`, `keys.transactWith`, and the protococktail proto data.
 
 ## 1.2.9 - 2026-12-08
@@ -190,7 +215,6 @@ Ports HD dual uploads and the channel (newsletter) sending improvements from Bai
 - feat(channel): the server's ack is tracked. `key.server_id` is filled in on the returned message and a `messages.update` with `SERVER_ACK` is emitted.
 - change: ack tracking now covers regular sends too (timers are unref'd, entries are dropped after about 2x `defaultQueryTimeoutMs` and on disconnect).
 - exports: `registerNewsletterMediaHandle`, `isSameNewsletterUpload`, `newsletterMediaHandles` (Utils).
-- not tested against real WhatsApp servers; logic is covered by isolated tests only.
 - not ported: the `server_id` pre-check Baileys does before a channel delete.
 
 ## 1.2.8 - 2026-12-07

@@ -1,5 +1,7 @@
 export declare const VERSION: "4.7";
 export declare const MESSAGE_BUILDER_VERSION: "4.7";
+/** `<biz>` node for a builder message: from getBizNodeForMessage, falling back to the `mixed` native flow. */
+export declare const getBuilderBizNode: (message: any) => any;
 
 export interface AIRichItemOptions {
   id?: string;

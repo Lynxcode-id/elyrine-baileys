@@ -1,4 +1,4 @@
-# 🍃 elyrine-baileys
+# 🌸 elyrine-baileys
 
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.9.0-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.9.3-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.9.0 |
+| **Version** | 1.9.3 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -36,6 +36,8 @@
 - [1.8.0 additions](#180-additions-baileys-730)
 - [1.8.1 additions](#181-additions-rest-of-baileys-730)
 - [1.9.0 additions](#190-additions-baileys-voip-engine)
+- [1.9.2 additions](#192-additions-elaina-baileys-151)
+- [1.9.3 additions](#193-additions-debug-mode)
 - [Credits](#-credits)
 - [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
@@ -2478,6 +2480,32 @@ Video, group calls and call links are in `lib/Voip/baileys-voip/README.md`. Wait
 - Tested here against Elyrine's socket in a sandbox: the package loads, the WASM starts, and `place()` sends a call `offer` stanza. The relay link and the audio were **not** tested against real WhatsApp.
 - It is 0.1.1. `baileys-voip` 0.1.3 adds a UDP dialer for sessions that log in as Android; this copy does not have it. Browser / macOS / Ubuntu logins are fine.
 - Only `lib/Voip/baileys-voip/dist/baileys-shim.js` is Elyrine's work (it maps the package onto Elyrine's internals: tc tokens, binary codec, jid helpers). Credit and licence are in `NOTICE.md`.
+
+## 1.9.2 additions (Elaina Baileys 1.5.1)
+
+- **MessageBuilder**: `send()` takes the `<biz>` node from the message itself (`getBuilderBizNode`, exported from `MessageBuilder`) instead of a hard-coded one; the `mixed` native flow stays as the fallback.
+- **Duplicate acks** are dropped (`lib/Utils/ack-dedupe.js`); a failed ack can still be retried.
+- `<stream:error><ack/>` (500) is treated as a transient `connectionClosed`, so the saved session is kept.
+- **VoIP relay tuning** (`baileys-voip`): `VOIP_RELAY_TIMEOUT_MS`, `VOIP_PORT_RANGE=start-end`, `VOIP_BIND_ADDRESS`, `VOIP_DEBUG=1`.
+- WhatsApp Web version `2.3000.1060532718`.
+- The CTA / `cta_copy` changes of Elaina 1.5.1 are intentionally not included.
+
+## 1.9.3 additions (debug mode)
+
+A trace of every step of a connection and pairing attempt, made for the Android browser login. It is off unless you ask for it.
+
+```bash
+ELYRINE_DEBUG=android node index.js        # or: pairing | frames | all | 1
+```
+
+```js
+makeWASocket({ browser: Browsers.android('Chrome'), elyrineDebug: true })
+```
+
+- Output: console lines `[ELYRINE-DBG]` and a JSON-lines file, `./elyrine-debug.log` by default (`ELYRINE_DEBUG_FILE=...`; `ELYRINE_DEBUG_CONSOLE=0` silences the console).
+- It records: the socket config (browser, Android, `spoofAndroid`, WA version, saved session, edge routing), the server handshake, a summary of the `ClientPayload` that was sent (platform, osVersion, device, webInfo, pairing-data sizes), the first 60 frames of each connection, `failure` and `stream:error` in full, `pair-device`, `pair-success`, the pairing-code request and the server answer, every `connection.update`, and why the connection ended with a hint for the status code.
+- Keys, credentials and message bodies are never written: only sizes and short fingerprints.
+- Send `elyrine-debug.log` along with a bug report. Delete it afterwards if you like.
 
 ## 1.4.2 additions
 
