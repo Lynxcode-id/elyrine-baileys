@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 - 2026-12-24
+
+### Perbaikan
+- Voip (baileys-voip): kunci panggilan dari WASM berupa `Uint8Array`, sedangkan libsignal meminta `Buffer`, sehingga semua device gagal di-enkripsi dan panggilan berhenti dengan `No devices could be keyed`. Sekarang data dibungkus `Buffer.from(...)` saat enkripsi, saat dekripsi, dan pada ciphertext yang dikembalikan.
+- Belum dites ke WhatsApp asli (hanya lewat harness, kripto di-stub).
+
 ## 1.9.0 - 2026-12-23
 
 - Engine voip kedua: `baileys-voip` 0.1.1 (WhiskeySockets, MIT) dari salinan elaina-baileys, dipasang di `lib/Voip/baileys-voip/` dan dihubungkan ke socket Elyrine lewat `dist/baileys-shim.js` (tc token, codec biner, helper jid). Impor lewat `elyrine-baileys/lib/Voip/baileys.js`. Voip lama di `lib/Voip` tidak diubah.
@@ -8,6 +14,8 @@
 - `NOTICE.md` mencantumkan kredit baileys-voip.
 
 ## 1.8.1 - 2026-12-23
+
+Sisa fitur Baileys 7.3.0 yang tadinya belum dipindah (diuji di sandbox, belum dites ke WhatsApp asli).
 
 - `addPollOption` untuk grup: tambah opsi ke poll yang sudah ada lewat `sendMessage`, terenkripsi dengan secret poll, stanza membawa `<meta polltype="add_option">` termasuk saat retry. File baru `Utils/proto-wire`.
 - Video dan audio dikirim dengan `streamingSidecar` sehingga video bisa diputar saat masih diunduh (#3200). Sidecar dari pemanggil dibuang.
@@ -19,6 +27,8 @@
 
 ## 1.8.0 - 2026-12-23
 
+Port Baileys 7.3.0 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
+
 - Tombol: node `<biz>` kini `native_flow v="9" name="mixed"` dan list selalu `product_list v="2"`; pesan interactive di-patch per device (HP dan linked device) termasuk saat retry; kartu offer untuk tombol `cta_copy` tunggal dengan opsi `copyButtonFormat` (#3199, #3241, #3254).
 - Poll dan event: `pollVote`, `eventResponse` lewat `sendMessage` (secret dari `getMessage` atau `messageSecret`), `event.reminderOffsetSec`, hash vote poll base64 diperbaiki, `keep` / `unkeep` cukup dengan key, `requestLocation` (#3175, #3182, #3253).
 - Moderasi grup: `groupAllowAdminReports`, `groupFetchAdminReports`, `groupReportMessageToAdmins`, metadata `allowAdminReports` dan `suspended` (#3132, #3194).
@@ -28,6 +38,8 @@
 - Peringatan dari rilis asli: jangan install `gifted-btns` bersama Baileys.
 
 ## 1.7.0 - 2026-12-19
+
+Port Baileys 7.2.4 (diuji di sandbox dengan socket asli dan crypto palsu, belum dites ke WhatsApp asli).
 
 - Scheduled messages: opsi kirim `scheduledTimestamp`, `sock.unscheduleMessage(jid, key)`, pesan terjadwal masuk dibuka dan diposting saat waktunya, batas 419 jadi `HttpError` yang jelas (#3163, #3165). Helper lama `Utils/scheduled-message.js` tidak diubah.
 - Sticker pack native: konten `stickerPack`, `downloadMediaMessage` dan `updateMediaMessage` mendukung `stickerPackMessage` (#3180). Key Lia `cover`/`stickers` tetap jalan.
@@ -49,6 +61,8 @@ Atribusi dan penghapusan fitur yang tidak berfungsi.
 
 ## 1.6.0 - 2026-12-16
 
+Port Baileys 7.2.3 (belum dites ke WhatsApp asli).
+
 - Reaksi channel dikirim sebagai `<reaction>` dengan `server_id` dan menunggu ack; `newsletterReactMessage` melempar error kalau ditolak (#3141).
 - Balasan di channel mengutip post; kutipan dari chat lain dibuang; link di post baru dikirim sebagai link post (#3144).
 - Reaksi ke status kontak sampai ke pemilik status dan device sendiri (#3150).
@@ -66,6 +80,8 @@ Atribusi dan penghapusan fitur yang tidak berfungsi.
 - Belum dipindah: tipe `newsletterMetadata` baru (#3147), wrapper `sock.downloadMediaMessage` dengan agent per panggilan.
 
 ## 1.5.0 - 2026-12-15
+
+Port Baileys 7.2.2 (belum dites ke WhatsApp asli).
 
 - Sticker dengan suara: `sendMessage(jid, { sticker, sound })` (Ogg Opus / MP4-M4A, maks 1MB & 30 detik).
 - Kirim ke kontak tetap jalan walau device sendiri tidak bisa dienkripsi (#3101).
