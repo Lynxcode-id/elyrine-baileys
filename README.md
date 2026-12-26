@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.9.3-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.9.6-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.9.3 |
+| **Version** | 1.9.6 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -38,6 +38,8 @@
 - [1.9.0 additions](#190-additions-baileys-voip-engine)
 - [1.9.2 additions](#192-additions-elaina-baileys-151)
 - [1.9.3 additions](#193-additions-debug-mode)
+- [1.9.5 security fixes](#195-security-fixes)
+- [Shared group history](#shared-group-history)
 - [Credits](#-credits)
 - [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
@@ -2506,6 +2508,48 @@ makeWASocket({ browser: Browsers.android('Chrome'), elyrineDebug: true })
 - It records: the socket config (browser, Android, `spoofAndroid`, WA version, saved session, edge routing), the server handshake, a summary of the `ClientPayload` that was sent (platform, osVersion, device, webInfo, pairing-data sizes), the first 60 frames of each connection, `failure` and `stream:error` in full, `pair-device`, `pair-success`, the pairing-code request and the server answer, every `connection.update`, and why the connection ended with a hint for the status code.
 - Keys, credentials and message bodies are never written: only sizes and short fingerprints.
 - Send `elyrine-debug.log` along with a bug report. Delete it afterwards if you like.
+
+## 1.9.5 security fixes
+
+The security fixes of Baileys 7.3.1. No code changes and no relogin are needed.
+
+- Retry requests for group messages, statuses and status reactions are answered only for people who were meant to receive the message.
+- Logs no longer contain the history sync media key or account secrets. Treat older logs as private.
+- ffmpeg may only read video formats, so a playlist disguised as a video cannot open other files.
+- History sync stops unpacking a part larger than 256 MB.
+
+## Shared group history
+
+Send recent group messages to chosen members, for example someone who just joined. Only those members (and your own devices) receive them.
+
+```js
+// `messages` are WAMessage objects you stored yourself (e.g. from `messages.upsert`)
+const { sharedMessageKeys } = await sock.sendGroupHistory(groupJid, [newMemberJid], messages)
+```
+
+- At most 100 messages from the last 30 days. View-once media, group statuses and expired disappearing messages are left out.
+- Options: `limit`, `timeLimitSeconds`, `sendNotice` (default `true`), `pinnedMessages`, `commentMessages`, `themeMessage`, `pollAddOptionMessages`.
+
+To receive history that others send to you:
+
+```js
+const sock = makeWASocket({ auth: state, autoImportGroupHistory: true })
+sock.ev.on('messaging-history.set', ({ messages }) => console.log(messages.length))
+```
+
+Or import one bundle yourself with `await sock.importGroupHistoryBundle(msg)`.
+
+Group settings:
+
+```js
+// who may share history with new members: 'all_member_share' or 'admin_share'
+await sock.groupMemberShareHistoryMode(groupJid, 'all_member_share')
+await sock.groupCreate('Name', participants, { memberShareGroupHistoryMode: 'admin_share' })
+const { memberShareGroupHistoryMode } = await sock.groupMetadata(groupJid) // changes also arrive as `groups.update`
+
+// the per-chat history toggle synced with your other devices
+await sock.chatModify({ groupHistoryToggle: true }, groupJid) // arrives as `chats.update`
+```
 
 ## 1.4.2 additions
 

@@ -7,6 +7,7 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
+    sendGroupHistory: (groupJid: string, receivers: string[], messages: import('../Types/index.js').WAMessage[], options?: import('../Utils/group-history.js').SendGroupHistoryOptions) => Promise<import('../Utils/group-history.js').SendGroupHistoryResult>;
     relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, newsletterSubscriberOnly, newsletterMutation, newsletterMessage }?: {}) => Promise<any>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
@@ -122,7 +123,7 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
-    groupCreate: (subject: any, participants: any) => Promise<{
+    groupCreate: (subject: any, participants: any, options?: { memberShareGroupHistoryMode?: 'all_member_share' | 'admin_share' }) => Promise<{
         id: any;
         notify: any;
         addressingMode: any;
@@ -200,6 +201,7 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
     groupFetchAdminReports: (jid: string) => Promise<any[]>;
     groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupSettingUpdate: (jid: any, setting: any) => Promise<void>;
+    groupMemberShareHistoryMode: (jid: string, mode: 'all_member_share' | 'admin_share') => Promise<void>;
     groupMemberAddMode: (jid: any, mode: any) => Promise<void>;
     groupJoinApprovalMode: (jid: any, mode: any) => Promise<void>;
     groupFetchAllParticipating: () => Promise<{}>;

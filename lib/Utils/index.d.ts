@@ -31,3 +31,4 @@ export * from "./sticker-sound.js";
 export * from "./chat-theme.js";
 export * from "./view-once.js";
 export * from "./interactive.js";
+export * from './group-history.js';

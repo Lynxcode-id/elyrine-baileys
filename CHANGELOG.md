@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.9.6 - 2026-12-26
+
+### Ditambah
+- **Shared group history** (port Baileys 7.3.1): `sock.sendGroupHistory(groupJid, penerima, pesan, opsi)` membagikan maksimal 100 pesan dari 30 hari terakhir hanya ke anggota yang dipilih, lalu mengirim notice ke grup.
+- Terima history: opsi `autoImportGroupHistory: true` atau `sock.importGroupHistoryBundle(msg)`; pesan muncul lewat `messaging-history.set`.
+- Setelan grup: `sock.groupMemberShareHistoryMode(jid, 'all_member_share' | 'admin_share')`, opsi `memberShareGroupHistoryMode` di `groupCreate`, field yang sama di metadata grup, dan `groups.update` saat diubah.
+- Toggle history per chat: `sock.chatModify({ groupHistoryToggle: true }, jid)`; perubahan dari device lain muncul di `chats.update`.
+- Pairing baru mendaftarkan dukungan `supportGroupHistory`.
+- Penerima dan retry dicocokkan per jenis alamat (nomor / LID), jadi nomor yang digitnya sama dengan sebuah LID tidak dianggap orang yang sama.
+
+## 1.9.5 - 2026-12-26
+
+Rilis keamanan: port perbaikan Baileys 7.3.1. Disarankan semua pengguna upgrade. Tidak perlu login ulang, tidak ada API yang dihapus.
+
+### Keamanan
+- **Kirim ulang pesan** (GHSA-x2pr-g2wh-m7pq): retry receipt untuk grup, status, dan reaksi status kini hanya dilayani bila peminta memang penerima pesan. Kalau tidak ada di daftar anggota milik aplikasi (`cachedGroupMetadata`), daftar terbaru diambil dari WhatsApp dulu. Setelah restart, pesan grup hanya dikirim ulang ke anggota grup. File baru: `lib/Utils/retry-recipients.js`.
+- **Log** (GHSA-pp2h-42hr-fw78): media key / path history sync dan rahasia akun (termasuk kode rahasia chat terkunci) tidak lagi ditulis ke log.
+- **ffmpeg** (GHSA-7jgx-6q7c-cxq7): ffmpeg hanya boleh membaca format video dan protokol yang diperlukan, sehingga playlist yang menyamar sebagai video tidak bisa membuka file lain; proses dihentikan bila macet (60 detik, 180 detik untuk konversi stiker). Berlaku juga untuk `probeVideo`, konversi stiker, dan thumbnail di MessageBuilder.
+- **History sync** (GHSA-9xf3-r85r-v86j, GHSA-mxpf-29q3-gxf6): satu bagian history dibatasi 256 MB setelah dibuka.
+- GHSA-jh5r-fcvq-7393 (shared group history): fiturnya baru ada di 1.9.6, sudah termasuk perbaikan ini.
+
+### Perlu diperhatikan
+- Log lama (level info ke bawah) dari versi sebelumnya sebaiknya dianggap rahasia. Hapus baris `got history notification`, `processing sync action`, dan `unprocessable update` sebelum membagikannya.
+- Daftar penerima hanya diingat selama proses berjalan. Kalau mengirim status ke orang tertentu, periksa `key.participant` di `getMessage` (itu device yang meminta).
+
+## 1.9.4 - 2026-12-24
+
+### Diperbaiki
+- Login QR di terminal: kalau `encodeQR` gagal atau tidak menjawab, QR tidak pernah muncul dan tidak ada event `connection.update` dengan `qr` (gagal diam-diam, terlihat di log mode debug: `pair-device` diterima tetapi tidak ada QR sampai server menutup stream sekitar 210 detik kemudian). Sekarang `encodeQR` diberi batas 5 detik; bila gagal, teks QR mentah dicetak ke console dan tetap dikirim lewat `connection.update`, dan kegagalannya dicatat (`qr.generated`, `qr.encoded`, `qr.encode.error` di mode debug).
+
 ## 1.9.3 - 2026-12-24
 
 ### Ditambah

@@ -72,7 +72,7 @@ export function makeNewsletterSocket(config: any): {
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
-    groupCreate: (subject: any, participants: any) => Promise<{
+    groupCreate: (subject: any, participants: any, options?: { memberShareGroupHistoryMode?: 'all_member_share' | 'admin_share' }) => Promise<{
         id: any;
         notify: any;
         addressingMode: any;
@@ -150,6 +150,7 @@ export function makeNewsletterSocket(config: any): {
     groupFetchAdminReports: (jid: string) => Promise<any[]>;
     groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupSettingUpdate: (jid: any, setting: any) => Promise<void>;
+    groupMemberShareHistoryMode: (jid: string, mode: 'all_member_share' | 'admin_share') => Promise<void>;
     groupMemberAddMode: (jid: any, mode: any) => Promise<void>;
     groupJoinApprovalMode: (jid: any, mode: any) => Promise<void>;
     groupFetchAllParticipating: () => Promise<{}>;

@@ -69,6 +69,8 @@ export namespace DEFAULT_CONNECTION_CONFIG {
     export let auth: undefined;
     export let markOnlineOnConnect: boolean;
     export let syncFullHistory: boolean;
+    /** download group history bundles addressed to me and emit them with `messaging-history.set` */
+    export let autoImportGroupHistory: boolean;
     export function patchMessageBeforeSending(msg: any): any;
     export function shouldSyncHistoryMessage({ syncType }: {
         syncType: any;
