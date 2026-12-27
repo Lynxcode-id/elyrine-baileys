@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.7 - 2026-12-27
+
+### Diperbaiki
+- QR di terminal tidak tergambar (`encodeQR returned no ascii QR`): `encodeQR` dari starforge 0.3.3 mengembalikan `getAscii()`, bukan properti `ascii`.
+
 ## 1.9.6 - 2026-12-26
 
 ### Ditambah
