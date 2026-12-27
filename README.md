@@ -6,7 +6,7 @@
    <b>Baileys v7 fork yang dirancang khusus untuk bot Elyrine.</b><br>
    Custom-built for the Elyrine bot script: adaptive-ratio link preview, interactive builders, VoIP, extra auth stores, and everything from the Lia / Elaina / Axleys lineage in one package.
    <br><br>
-   <img src="https://img.shields.io/badge/version-1.9.7-ff69b4?style=for-the-badge"/>
+   <img src="https://img.shields.io/badge/version-1.9.9-ff69b4?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
@@ -21,7 +21,7 @@
 | **Developer** | Lynx Decode (real name: Arman Maulana) |
 | **Community** | Elyra Labs |
 | **Repository** | https://github.com/Lynxcode-id/elyrine-baileys |
-| **Version** | 1.9.7 |
+| **Version** | 1.9.9 |
 | **Runtime** | Node.js >= 20 (ESM) |
 
 ## 📋 Contents
@@ -40,6 +40,8 @@
 - [1.9.3 additions](#193-additions-debug-mode)
 - [1.9.5 security fixes](#195-security-fixes)
 - [Shared group history](#shared-group-history)
+- [Copy-code buttons and offer cards](#copy-code-buttons-and-offer-cards)
+- [Forms, private relay, dan rich HTML](#forms-private-relay-dan-rich-html)
 - [Credits](#-credits)
 - [Apology to the elaina-baileys developer](#-apology-to-the-elaina-baileys-developer)
 
@@ -2549,6 +2551,99 @@ const { memberShareGroupHistoryMode } = await sock.groupMetadata(groupJid) // ch
 
 // the per-chat history toggle synced with your other devices
 await sock.chatModify({ groupHistoryToggle: true }, groupJid) // arrives as `chats.update`
+```
+
+## Copy-code buttons and offer cards
+
+```js
+// 1. Copy-code button. In private chats phones get an offer card, WhatsApp Web gets a copy button.
+export const salinKode = (sock, jid) => sock.sendMessage(jid, {
+  interactive: {
+    header: { title: 'Blue Shop' },
+    body: 'Use BLUE10 for 10% off your next order.',
+    nativeFlow: {
+      buttons: [{ type: 'cta_copy', text: 'Copy code', code: 'BLUE10' }]
+    }
+  }
+})
+
+// 2. Offer card with a name, code and end date, plus a link button.
+export const offerKode = (sock, jid) => sock.sendMessage(jid, {
+  interactive: {
+    body: 'Use code SAVE20 before it ends',
+    nativeFlow: {
+      buttons: [{ type: 'cta_url', text: 'Shop now', url: 'https://example.com' }],
+      limitedTimeOffer: {
+        text: '20% off today',
+        copyCode: 'SAVE20',
+        expirationTime: Date.now() + 86_400_000 // optional
+      }
+    }
+  }
+})
+
+// 3. Offer card that opens a link (no code).
+export const offerLink = (sock, jid) => sock.sendMessage(jid, {
+  interactive: {
+    body: 'See the offer at https://example.com/promo',
+    nativeFlow: {
+      buttons: [{ type: 'cta_url', text: 'Shop now', url: 'https://example.com' }],
+      limitedTimeOffer: {
+        text: 'Year-end sale',
+        url: 'https://example.com/promo'
+      }
+    }
+  }
+})
+```
+
+- `copyCode` wins when both `copyCode` and `url` are set.
+- The automatic phone / Web split applies to private chats. In groups a `cta_copy` button is sent as is; use `limitedTimeOffer` for a card.
+- `nativeFlow.copyButtonFormat`: `'auto'` (default), `'offer'`, `'wrapped'`, `'interactive'`.
+
+## Forms, private relay, dan rich HTML
+
+### Form di dalam chat
+1 sampai 3 langkah. Tipe: `choice` (1-100 opsi), `pills` (1-14, tiap pill maks 3 `followUps`), `text` (1-5 kolom). `id` harus unik di seluruh form dan `response` tidak boleh dipakai. Form yang melanggar batas ditolak dengan error 400. Tidak bisa digabung dengan tombol.
+
+```js
+await sock.sendMessage(jid, {
+  interactive: {
+    body: 'Isi form dulu ya',
+    form: {
+      button: 'Isi form',
+      steps: [
+        { type: 'choice', id: 'rating', label: 'Pelayanannya?', options: [{ id: 'bagus', title: 'Bagus' }, { id: 'kurang', title: 'Kurang' }] },
+        { type: 'pills', id: 'barang', label: 'Pesan apa?', options: [
+          { id: 'kaos', title: 'Kaos', followUps: [{ id: 'ukuran', label: 'Ukuran?', options: [{ id: 's', title: 'S' }, { id: 'm', title: 'M' }] }] },
+          { id: 'mug', title: 'Mug' }
+        ] },
+        { type: 'text', label: 'Data', fields: [{ id: 'nama', label: 'Nama', required: true }] }
+      ]
+    }
+  }
+})
+
+// baca jawabannya
+const res = getInteractiveResponse(msg)
+if (res?.type === 'native_flow' && res.answers) console.log(res.answers)
+```
+
+### Private relay di grup
+Pesan dikirim di grup tapi hanya bisa dibaca anggota yang dipilih. Akun sendiri tetap menerima.
+
+```js
+await sock.sendPrivateRelay(groupJid, { text: 'khusus kamu' }, { mode: 'include', target: ['628xxx@s.whatsapp.net'] })
+await sock.sendPrivateRelay(groupJid, { text: 'semua kecuali dia' }, { mode: 'exclude', target: '628xxx@s.whatsapp.net' })
+await sock.resetGroupSenderKey(groupJid) // bagikan ulang sender key di pesan grup berikutnya
+```
+
+Kalau ada target yang bukan anggota grup, tidak ada yang terkirim. Permintaan kirim ulang dari anggota di luar target ditolak selama bot belum restart. Jangan anggap ini pengaman untuk data rahasia: penerima tetap bisa meneruskan atau mengutip pesannya.
+
+### Shortcut rich message
+```js
+await sock.aiRich().setTitle('Judul').addText('Halo').send(jid)
+await sock.sendRichHtml(jid, { title: 'Demo', html: '<button>Klik</button>' })
 ```
 
 ## 1.4.2 additions

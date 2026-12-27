@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.9 - 2026-12-27
+
+### Ditambah
+- **Form di dalam chat** (`interactive.form`): langkah `choice`, `pills` (dengan pertanyaan lanjutan) dan `text`; jawaban terbaca di `getInteractiveResponse(msg).answers`. Mengikuti Baileys PR #3433 dan #3469.
+- **Private relay grup**: `sock.sendPrivateRelay(groupJid, content, { mode: 'include' | 'exclude', target })` dan `sock.resetGroupSenderKey(groupJid)`.
+- Shortcut `sock.aiRich()` dan `sock.sendRichHtml(jid, { title, html })`.
+
+### Diperbaiki
+- Permintaan kirim ulang untuk pesan yang dikirim langsung ke sebagian anggota grup (`groupDirectReceivers`) kini hanya dilayani untuk penerimanya.
+
+## 1.9.8 - 2026-12-27
+
+### Dokumentasi
+- Contoh tombol salin kode dan kartu offer di README (mengikuti dokumentasi Baileys PR #3471; kodenya sudah ada di Elyrine).
+
 ## 1.9.7 - 2026-12-27
 
 ### Diperbaiki

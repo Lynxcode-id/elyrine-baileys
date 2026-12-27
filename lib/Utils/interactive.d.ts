@@ -1,5 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import type { proto } from '../../WAProto/index.js';
+import type { FormOptions, FormAnswers } from './form-message.js';
 
 export type InteractiveButton =
     | { type: 'quick_reply'; id: string; text: string }
@@ -33,6 +34,8 @@ export type InteractiveContent = {
     body?: string;
     footer?: string;
     nativeFlow?: { buttons: InteractiveButton[]; messageParamsJson?: string; messageVersion?: number };
+    /** A form people fill in inside the chat (set exactly one of nativeFlow, form, carousel) */
+    form?: FormOptions;
     carousel?: {
         cards: Array<{
             header: InteractiveHeader;
@@ -99,6 +102,8 @@ export type InteractiveResponse =
           version?: number;
           paramsJson?: string;
           params?: unknown;
+          /** The answers, if this is the reply to a form */
+          answers?: FormAnswers;
           id?: string;
           text: string;
           quotedId?: string;
@@ -124,6 +129,7 @@ export declare const buildReplyButtons: (buttons: ReplyButtonsContent['buttons']
 export declare const buildTemplateButtons: (buttons: TemplateContent['buttons']) => unknown[];
 export declare const buildListSections: (sections: InteractiveSection[]) => unknown[];
 export declare const buildNativeFlowResponse: (options: NativeFlowResponseContent) => proto.Message.IInteractiveResponseMessage;
+export declare const isFormMessage: (message: unknown) => boolean;
 export declare const getNativeFlowName: (content: unknown) => string | undefined;
 export declare const getBizNodeForMessage: (message: unknown) => { tag: string; attrs: Record<string, string>; content?: unknown[] } | undefined;
 export declare const getInteractiveResponse: (message: unknown) => InteractiveResponse | undefined;

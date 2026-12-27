@@ -7,6 +7,10 @@ export function makeMessagesSocket(config: any, pendingMessageAcks?: Map<string,
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
+    sendPrivateRelay: (groupJid: string, content: import('../Types/index.js').AnyMessageContent, options: import('../Types/index.js').MiscMessageGenerationOptions & { mode?: 'include' | 'exclude'; target: string | string[] }) => Promise<import('../Types/index.js').WAMessage | undefined>;
+    resetGroupSenderKey: (groupJid: string) => Promise<void>;
+    aiRich: () => import('../MessageBuilder/index.js').AIRich;
+    sendRichHtml: (jid: string, options: { html: string; title?: string; [key: string]: any }) => Promise<any>;
     sendGroupHistory: (groupJid: string, receivers: string[], messages: import('../Types/index.js').WAMessage[], options?: import('../Utils/group-history.js').SendGroupHistoryOptions) => Promise<import('../Utils/group-history.js').SendGroupHistoryResult>;
     relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, newsletterSubscriberOnly, newsletterMutation, newsletterMessage }?: {}) => Promise<any>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
