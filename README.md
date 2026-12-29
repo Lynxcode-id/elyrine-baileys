@@ -1,4 +1,4 @@
-# 🌸 elyrine-baileys
+# 🍃 elyrine-baileys
 
 [![Elyrine Baileys](https://raw.githubusercontent.com/Lynxcode-id/picture/main/1794670680452.jpeg)](https://github.com/Lynxcode-id/elyrine-baileys)
 
