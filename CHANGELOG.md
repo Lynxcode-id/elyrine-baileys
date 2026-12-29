@@ -4,21 +4,23 @@
 
 Update kali ini isinya beresin bug. Sebaiknya langsung upgrade ya. Gak perlu login ulang, dan gak ada API yang dihapus.
 
-### Keamanan
-- **Link preview**: ada halaman web yang bisa bikin bot nge-freeze pas dibaca preview-nya (ReDoS). Ini kena kalau kamu gak pasang `link-preview-js`. Sekarang udah aman.
-- **Anti-delete** (`createAntiDeleteUpsertHandler`): dulu orang dari chat lain bisa bikin seolah-olah ada pesan yang dihapus di chat atau grup lain. Sekarang udah gak bisa.
+# Keamanan
+- **Link preview**: ada halaman web yang bisa bikin bot nge-freeze pas dibaca preview-nya (ReDoS). Ini kena kalau kamu gak pasang link-preview-js. Sekarang udah aman.
+- **Anti-delete** (createAntiDeleteUpsertHandler): dulu orang dari chat lain bisa bikin seolah-olah ada pesan yang dihapus di chat atau grup lain. Sekarang udah gak bisa.
+- **Yang dibenerin**
+  - Kalau satu listener event error, listener yang lain tetap jalan. Errornya dicatat di log.
+  - Atribut angka atau boolean di node custom gak lagi ngerusak paket yang dikirim.
+  - toNumber sekarang bener baca angka besar.
+  - deleteSession pakai nomor HP sekarang ikut hapus session LID-nya.
+  - Pesan yang dihapus lawan chat di chat pribadi sekarang udah kebaca sama anti-delete.
+  - **useSingleFileAuthState**: kalau file session rusak, gak lagi diam-diam diganti session baru.
+  - **useSingleFileAuthState**: kalau gagal nyimpen, sekarang muncul error, gak pura-pura berhasil.
+  - **useSingleFileAuthState**: dipanggil dua kali buat file yang sama gak bikin datanya saling nimpa lagi.
 
-### Yang dibenerin
-- Pesan yang dihapus lawan chat di chat pribadi sekarang udah kebaca sama anti-delete.
-- `useSingleFileAuthState`: kalau file session rusak, gak lagi diam-diam diganti session baru.
-- `useSingleFileAuthState`: kalau gagal nyimpen, sekarang muncul error, gak pura-pura berhasil.
-- `useSingleFileAuthState`: dipanggil dua kali buat file yang sama gak bikin datanya saling nimpa lagi.
-
-### Perlu kamu tahu
-- Kalau file session rusak dan backup `.bak`-nya juga gak bisa dipakai, bakal muncul `AuthFileCorruptError`. Jangan lupa di-handle di bot kamu.
-- Sekarang file `.bak` dibuat otomatis. Jaga baik-baik, isinya sama rahasianya kayak file session.
-- Tag `<meta>` atau `<link>` yang kepanjangan (lebih dari 4096 karakter) bakal dilewatin sama link preview bawaan.
-
+## Perlu kamu tahu
+Kalau file session rusak dan backup .bak-nya juga gak bisa dipakai, bakal muncul AuthFileCorruptError. Jangan lupa di-handle di bot kamu.
+Sekarang file .bak dibuat otomatis. Jaga baik-baik, isinya sama rahasianya kayak file session.
+Tag <meta> atau <link> yang kepanjangan (lebih dari 4096 karakter) bakal dilewatin sama link preview bawaan.
 
 ## 1.9.9 - 2026-12-27
 
