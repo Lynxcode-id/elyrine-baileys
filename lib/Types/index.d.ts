@@ -13,3 +13,4 @@ export * from "./Mex.js";
 export * from "./Label.js";
 export * from "./LabelAssociation.js";
 export const DisconnectReason: any;
+export * from './Payment.js';

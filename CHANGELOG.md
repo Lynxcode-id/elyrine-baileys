@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.11 - 2027-01-02
+
+Update ini ngambil sebagian isi Baileys 7.4.0, plus satu fix keamanan penting. Sebaiknya langsung upgrade ya. Gak perlu login ulang.
+
+### Keamanan
+- Teks base64 yang rusak di data protobuf (misalnya thumbnail atau JSON pesan dari orang lain) dulu bisa bikin sisa memori bot ikut masuk ke pesan. Sekarang udah ditutup (GHSA-fx4p-8mp6-vxg4).
+
+### Dari Baileys 7.4.0
+- Sebagian perubahan di modul WABinary, WAUSync, Types, dan beberapa Utils yang bisa digabung tanpa bentrok.
+- Ini belum semua isi 7.4.0. Auth store SQL baru, tombol pembayaran, form, group call, dan sebagian besar fix pengiriman/penerimaan pesan belum ikut.
+
+### Fitur baru
+- `buildPaymentButton` dan `makePixCode` dari Baileys 7.4.0 (pembayaran Brasil: Pix, boleto, link bayar). Pakainya: `nativeFlow: [{ name, buttonParamsJson: JSON.stringify(params) }]`. Belum dites di WhatsApp asli.
+
+### Lainnya
+- Nambah credit `@rexxhayanasi/elaina-baileys` (rilis utama elaina-baileys).
+
 ## 1.9.10 - 2026-12-29
 
 Update kali ini isinya beresin bug. Sebaiknya langsung upgrade ya. Gak perlu login ulang, dan gak ada API yang dihapus.

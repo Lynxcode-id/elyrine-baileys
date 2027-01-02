@@ -2266,6 +2266,7 @@ This fork includes additional enhancements and modifications by [Lia Wynn](https
 
 **Merged lineage**
 - **Elaina Baileys** by Rexx Hayanasi – original repository: [rexxzyid/elaina-baileys](https://github.com/rexxzyid/elaina-baileys), npm package: [`@rexxhayanasidev/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys). Merged modules and compatibility work: MessageBuilder (Button / ButtonV2 / Carousel / AIRich / Toolkit), VoIP + WASM, auth stores (Postgres / MySQL / MongoDB / Redis / NekoDB), TTL cache, modern messages, voice recognition, native-flow checks, AnchorGuard hook and standalone helpers
+- **Elaina Baileys** (rilis utama) – npm package: [`@rexxhayanasi/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys); `@rexxhayanasidev/elaina-baileys` di atas adalah akun kedua developer yang sama
 - **NIXCODE MessageBuilder** by **Nixel** (contributor: Ahmad tumbuh kembang) – watermark kept in `lib/MessageBuilder/index.js`, do not remove it
 - **VoIP stack** derived from `baileys-caller` by **ShellTear**
 - **Axleys** by **axmisu** – `albumParentKey`
@@ -2283,6 +2284,7 @@ Elyrine Baileys is built on the work of other open-source authors. Their copyrig
 - **WhiskeySockets/Baileys** – Rajeh Taher and contributors ([repo](https://github.com/WhiskeySockets/Baileys))
 - **itsliaaa/baileys** – Lia Wynn ([repo](https://github.com/itsliaaa/baileys))
 - **elaina-baileys** – Rexx Hayanasi / rexxhayanasi ([repo](https://github.com/rexxzyid/elaina-baileys), package [`@rexxhayanasidev/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys))
+- **elaina-baileys** (rilis utama) – Rexx Hayanasi, package [`@rexxhayanasi/elaina-baileys`](https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys)
 - **Elyrine Baileys** – Lynx Decode (Arman Maulana) / Elyra Labs
 
 ## 1.5.0 – 1.6.0 additions (Baileys 7.2.2 and 7.2.3)

@@ -33,3 +33,4 @@ export * from "./view-once.js";
 export * from "./interactive.js";
 export * from "./form-message.js";
 export * from './group-history.js';
+export * from './payment-buttons.js';
